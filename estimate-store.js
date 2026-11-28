@@ -1,5 +1,5 @@
 /* ローカル試用版の工事別見積保存。本番の会社分離・認可とは別。 */
-(function(root){'use strict';const KEY='construction_demo_v02';const fields=['no','name','spec','cq','cu','cp','qq','qu','qp','note','vendor'];const numeric=['cq','cp','qq','qp'];
+(function(root){'use strict';const cash=typeof module==='object'?require('./cash-store'):root.cashStore;const KEY='construction_demo_v02';const fields=['no','name','spec','cq','cu','cp','qq','qu','qp','note','vendor'];const numeric=['cq','cp','qq','qp'];
 function validate(rows){if(!Array.isArray(rows)||!rows.every(r=>r&&fields.every(k=>typeof r[k]==='string')&&numeric.every(k=>r[k]===''||Number.isFinite(Number(r[k])))))throw Error('見積明細を読み取れません。データは変更していません。');}
 function totals(rows){validate(rows);let cost=0,quote=0;for(const r of rows){if(r.cq!==''&&r.cp!=='')cost+=Number(r.cq)*Number(r.cp);if(r.qq!==''&&r.qp!=='')quote+=Number(r.qq)*Number(r.qp);}if(!Number.isFinite(cost)||!Number.isFinite(quote))throw Error('金額が大きすぎるため保存できません。');return{cost,quote};}
 function create(storage){function read(){const raw=storage.getItem(KEY);if(raw===null)throw Error('工事一覧から工事を開いてください。');let db;try{db=JSON.parse(raw);}catch{throw Error('保存データを読み取れません。上書きはしていません。');}if(!db||!Array.isArray(db.jobs))throw Error('工事データを読み取れません。');const ids=new Set();for(const job of db.jobs){if(!job||typeof job.id!=='string'||!job.id.trim()||ids.has(job.id))throw Error('工事の識別番号に不整合があります。保存を止めています。');ids.add(job.id);}return db;}
@@ -9,6 +9,6 @@ if(locked&&!current.estimate)throw Error('受注済み・計上済み工事の�
 if(locked){const old=current.estimate.rows;if(old.length!==rows.length)throw Error('確定済みの明細の行数は変更できません。');const keys=[...(current.ordered?['qq','qu','qp']:[]),...(current.posted?['cq','cu','cp','vendor']:[])];if(old.some((r,i)=>keys.some(k=>r[k]!==rows[i][k])))throw Error('確定済みの金額・取引先は変更できません。');}
 const sums=totals(rows),rate=current.taxRate??10;if(!Number.isFinite(Number(rate))||Number(rate)<0)throw Error('工事の税率を確認してください。');const updated={...current,estimate:{version:1,jobId:id,rows:structuredClone(rows),savedAt:new Date().toISOString()}};
 if(!current.ordered)updated.contract=sums.quote;if(!current.posted)updated.budget=sums.cost;
-db.jobs[index]=updated;storage.setItem(KEY,JSON.stringify(db));return{job:structuredClone(updated),fingerprint:JSON.stringify(updated)};}
+db.jobs[index]=updated;storage.setItem(KEY,JSON.stringify(cash.syncBudgets(db,id)));return{job:structuredClone(updated),fingerprint:JSON.stringify(updated)};}
 return{open,save};}
 const api={create,totals,fields,validate};if(typeof module==='object'&&module.exports)module.exports=api;else root.estimateStore=api;})(typeof window==='object'?window:globalThis);
