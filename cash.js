@@ -27,7 +27,7 @@ function remaining(group,row,i){const b=balance(group,row);return '<p class="car
 function adjustmentCards(row){return (loadedJob?.settlementAdjustments||[]).filter(a=>a.income===row.id).map(a=>'<div class="linked-adjustment"><strong>'+esc({offset:'相殺',badDebt:'回収不能',correction:'請求訂正'}[a.kind])+' '+(a.kind==='correction'&&a.direction==='increase'?'+':'−')+yen(a.amount)+'円</strong><span>対象：'+esc(row.name||'名称未入力')+'</span><span>'+esc(a.date)+' ／ '+esc(a.reason)+'</span></div>').join('');}
 function removeButton(group,row,i){const rows=group==='income'?incomes:payments,reason=window.cashStore.deletionReason(loadedJob||{},group,rows,i);return reason?'':`<button class="split-button" data-remove-card="${group}" data-remove-index="${i}">削除</button>`;}
 function refreshRemoveButtons(){document.querySelectorAll('[data-card-remove-slot]').forEach(slot=>{const group=slot.dataset.cardRemoveSlot,index=Number(slot.dataset.cardIndex),row=(group==='income'?incomes:payments)[index];slot.innerHTML=removeButton(group,row,index);});}
-function invoiceRequirements(row){return '請求名・入金額・請求日を入力し、事業者情報の事業者名を登録してください。出力前にこの画面の入力内容を保存します。'+(row.completionInvoice?'<br><strong>最終金：</strong>工事情報の完工日が必要です。ほかの請求書をすべて出力した後に出力できます。':'');}
+function invoiceRequirements(row){return '請求名・入金額・請求日を入力し、事業者情報の事業者名を登録してください。出力前にこの画面の入力内容を保存します。'+(row.completionInvoice?'<br><strong>最終金：</strong>完工している（工事情報の完工日が入力されている）ことが必要です。ほかの請求書をすべて出力した後に出力できます。':'');}
 function renderIncome(){
  el('income-cards').innerHTML=incomes.map((row,i)=>`<article aria-label="入金カード${i+1}"><div class="card-heading"><h3>入金 ${i+1}</h3><span data-card-remove-slot="income" data-card-index="${i}">${removeButton('income',row,i)}</span>${state('income',i)}</div><div class="income-fields">
  <div class="claim-fields"><div class="fields">${input('income',i,'name','請求名','text','list="invoice-names"')}${input('income',i,'amount','入金額（税込）','number')}<label>入金方法<select aria-label="入金${i+1} 入金方法" data-group="income" data-index="${i}" data-key="method"><option value="">選択</option>${['振込','現金','クレジット'].map(v=>`<option ${row.method===v?'selected':''}>${v}</option>`).join('')}</select></label>${input('income',i,'invoice','請求日','date')}${input('income',i,'due','入金期限日','date')}${input('income',i,'note','備考')}</div><label class="final-payment"><input type="checkbox" data-group="income" data-index="${i}" data-key="completionInvoice" ${row.completionInvoice?'checked':''}>最終金 <small>この請求が最終請求の場合に✓</small></label></div>
@@ -66,7 +66,7 @@ document.addEventListener('click',async event=>{
    if(!row?.invoice){feedback('請求書に記載する請求日を入力してください。');document.querySelector(`[data-group="income"][data-index="${index}"][data-key="invoice"]`)?.focus();return;}
    if(!String(row.name||'').trim()||row.amount===''||row.amount==null||!Number.isFinite(Number(row.amount))||Number(row.amount)<0){feedback('この入金カードの請求名・入金額を入力してください。');return;}
    if(row.completionInvoice&&incomes.some(r=>!r.completionInvoice&&!(loadedJob?.history||[]).some(h=>h.type==='請求書'&&h.incomeCardId===r.id))){feedback('前の請求書が発行されていません。最終金以外の請求書をすべて出力してください。');return;}
-   if(row.completionInvoice&&!loadedJob?.completed){feedback('最終金の請求書には工事情報の完工日が必要です。');return;}
+   if(row.completionInvoice&&!loadedJob?.completed){feedback('最終金の請求書は、完工している（工事情報の完工日が入力されている）場合に出力できます。');return;}
    if(!jobId){feedback('工事情報から入金・支払を開いてください。');return;}
    feedback('入力内容を保存して、請求書を開いています…');
    if(await saveCash()){location.href=window.jobHrefFor('report.html?id='+encodeURIComponent(jobId)+'&type=invoice&card='+encodeURIComponent(row.id));}
