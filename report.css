@@ -18,3 +18,15 @@
 .contract-paper .contractor .issuer-block{max-width:calc(100% - 10mm)}
 .contract-paper .contractor .pair:nth-of-type(2){padding-right:0}
 .acceptor{padding-right:12mm}
+
+/* 見積・請求明細・実行予算：同じ行高と濃い罫線で印刷する。 */
+.estimate-paper{color:#191d20}
+.estimate-paper>*{flex-shrink:0}
+.estimate-paper .issuer{line-height:1.15}
+.estimate-paper .detail-table{font-size:9pt;flex-shrink:0;margin-top:auto}
+.estimate-paper .detail-table th,.estimate-paper .detail-table td{border-color:#6b8493}
+.estimate-paper .cell-content{font-size:var(--cell-size,7.5pt);line-height:1;align-items:center}
+.estimate-paper .cell-content>span{display:block;width:100%;min-width:0;line-height:1;white-space:pre-wrap;overflow-wrap:anywhere}
+.estimate-paper .meta b{color:#343a40}
+.estimate-paper .page-footer{margin-top:0;color:#51565b}
+.budget-paper .intro{justify-content:flex-end}

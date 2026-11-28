@@ -90,7 +90,7 @@ if(event.key==='Enter'){event.preventDefault();focusCell(r+(event.shiftKey?-1:1)
 if(event.key==='Tab'){const index=r*13+c+(event.shiftKey?-1:1);if(index<0||index>=grid.plan(rows.length).capacity*13)return;event.preventDefault();focusCell(Math.floor(index/13),index%13);return;}
 });
 el('add-row').addEventListener('click',()=>{if(structureLocked())return;remember();rows.push(blank());changed();render();focusCell(rows.length-1,0);});
-el('add-page').addEventListener('click',()=>{if(structureLocked())return;const layout=grid.plan(rows.length),next=layout.capacity+24,first=layout.capacity;remember();while(rows.length<next)rows.push(blank());changed();render();focusCell(first,0);status('次の1ページ分の明細行を追加しました。');});
+el('add-page').addEventListener('click',()=>{if(structureLocked())return;const layout=grid.plan(rows.length),next=grid.nextPageCapacity(rows.length),first=layout.capacity;remember();while(rows.length<next)rows.push(blank());changed();render();focusCell(first,0);status('次の1ページ分の明細行を追加しました。');});
 el('insert-row').addEventListener('click',()=>{if(structureLocked())return;const at=Math.min(bounds()[0],rows.length);remember();rows.splice(at,0,blank());changed();render();focusCell(at,0);});
 el('delete-row').addEventListener('click',()=>{if(structureLocked())return;const[a,b]=bounds();if(a>=rows.length){status('この空き行はまだ明細に追加されていません。');return;}remember();rows.splice(a,b-a+1);changed();render();focusCell(Math.min(a,Math.max(0,rows.length-1)),0);});
 function undo(){if(!history.length)return;rows=history.pop();beforeEdit=null;changed();render();focusCell(end[0],end[1],true);el('undo').disabled=!history.length;status('直前の編集を1つ元に戻しました。');}
