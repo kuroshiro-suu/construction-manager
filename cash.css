@@ -34,3 +34,5 @@ header { max-width:1120px; margin:auto; padding:28px 28px 24px; display:flex; al
  label{font-size:12px;gap:3px}input,select{min-height:36px;padding:4px 7px;font-size:16px;border-radius:3px}.budget output{min-height:36px;font-size:16px;padding:4px 7px}.field-note{font-size:10px;margin-left:4px}
  .receipt-fields{padding:9px 8px;background:#f3f6f8;gap:8px}.payment-receipt{padding:9px 8px}.final-payment{gap:5px}.split-button{min-height:28px;padding:2px 7px}
 }
+
+.payment-section .section-heading{flex-wrap:wrap;gap:6px 14px}.payment-budget-help{font-size:11px;color:#647586;font-weight:400}.invoice-feedback{margin:6px 0 0;font-size:12px;color:#253443;line-height:1.5;overflow-wrap:anywhere}.invoice-feedback:empty{display:none}

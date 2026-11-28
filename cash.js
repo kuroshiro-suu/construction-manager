@@ -30,7 +30,7 @@ function refreshRemoveButtons(){document.querySelectorAll('[data-card-remove-slo
 function renderIncome(){
  el('income-cards').innerHTML=incomes.map((row,i)=>`<article aria-label="入金カード${i+1}"><div class="card-heading"><h3>入金 ${i+1}</h3><span data-card-remove-slot="income" data-card-index="${i}">${removeButton('income',row,i)}</span>${state('income',i)}</div><div class="income-fields">
  <div class="claim-fields"><div class="fields">${input('income',i,'name','請求名','text','list="invoice-names"')}${input('income',i,'amount','入金額（税込）','number')}<label>入金方法<select aria-label="入金${i+1} 入金方法" data-group="income" data-index="${i}" data-key="method"><option value="">選択</option>${['振込','現金','クレジット'].map(v=>`<option ${row.method===v?'selected':''}>${v}</option>`).join('')}</select></label>${input('income',i,'invoice','請求日','date')}${input('income',i,'due','入金期限日','date')}${input('income',i,'note','備考')}</div><label class="final-payment"><input type="checkbox" data-group="income" data-index="${i}" data-key="completionInvoice" ${row.completionInvoice?'checked':''}>最終金 <small>この請求が最終請求の場合に✓。他の請求書をすべて出力した後に出力できます。</small></label></div>
- <div class="receipt-fields">${input('income',i,'actual','実績入金日','date')}${input('income',i,'actualAmount','実績入金額','number')}</div></div>${remaining('income',row,i)}<div class="card-footer"><span>請求書：${loadedJob?.history?.some(h=>h.incomeCardId===row.id&&h.type==='請求書')?'出力済':'未出力'}</span><button data-adjust="${i}">調整を追加</button><button data-invoice="${i}">請求書出力</button></div>${adjustmentCards(row)}</article>`).join('');
+ <div class="receipt-fields">${input('income',i,'actual','実績入金日','date')}${input('income',i,'actualAmount','実績入金額','number')}</div></div>${remaining('income',row,i)}<div class="card-footer"><span>請求書：${loadedJob?.history?.some(h=>h.incomeCardId===row.id&&h.type==='請求書')?'出力済':'未出力'}</span><button data-adjust="${i}">調整を追加</button><button data-invoice="${i}">請求書出力</button></div><p class="invoice-feedback" id="invoice-feedback-${i}" role="status" aria-live="polite"></p>${adjustmentCards(row)}</article>`).join('');
 }
 function renderPayments(){
  el('payment-cards').innerHTML=payments.map((row,i)=>`<article aria-label="${esc(row.vendor)}の支払カード"><div class="card-heading"><h3>${esc(row.vendor)}</h3><button class="split-button" data-split="${i}" ${loadedJob?.posted?'disabled':''}>分ける</button><span data-card-remove-slot="payment" data-card-index="${i}">${removeButton('payment',row,i)}</span>${state('payment',i)}</div><div class="income-fields payment-layout"><div class="payment-plan"><div class="fields">${row.manual?input('payment',i,'vendor','支払先'):''}<div class="budget"><span>実行予算（税込）</span><output>${yen(row.budget)}</output></div>${input('payment',i,'amount','確定支払額（税込）','number','placeholder="未確定"')}${input('payment',i,'completed','完了日','date').replace('<span>完了日</span>','<span>完了日<small class="field-note">※この取引先の工事完了日です（工事全体の完工日とは別）</small></span>')}${input('payment',i,'due','支払予定日','date')}<div class="payment-note">${input('payment',i,'note','備考')}</div></div></div><div class="receipt-fields payment-receipt"><strong class="payment-receipt-title">支払実績</strong>${input('payment',i,'actual','実績支払日','date')}${input('payment',i,'actualAmount','実績支払額（税込）','number')}</div></div>${remaining('payment',row,i)}</article>`).join('');
@@ -57,12 +57,21 @@ document.addEventListener('click',async event=>{
  if(split){if(loadedJob?.posted){el('status').textContent='計上後の追加は追加工事で登録してください。';return;}const index=Number(split.dataset.split);payments.splice(index+1,0,{id:crypto.randomUUID(),createdAt:new Date().toISOString(),job:jobId,splitFrom:payments[index].splitFrom||payments[index].id,vendor:payments[index].vendor,budget:0,amount:'',completed:'',due:'',actual:'',note:''});renderPayments();el('status').textContent='元のカードをそのまま残し、直下に支払カードを追加しました。';}
  const invoiceButton=event.target.closest('[data-invoice]');
  if(invoiceButton){
-  const index=Number(invoiceButton.dataset.invoice);
-  if(!incomes[index].invoice){
-   el('status').textContent='請求書に記載する請求日を入力してください。';
-   document.querySelector(`[data-group="income"][data-index="${index}"][data-key="invoice"]`)?.focus();
-  }else if(incomes[index].completionInvoice&&incomes.some(r=>!r.completionInvoice&&!(loadedJob?.history||[]).some(h=>h.type==='請求書'&&h.incomeCardId===r.id))){el('status').textContent='前の請求書が発行されていません。最終金以外の請求書をすべて出力してください。';}else if(incomes[index].completionInvoice&&!loadedJob?.completed){el('status').textContent='最終金の請求書には工事情報の完工日が必要です。';}else if(!jobId){el('status').textContent='工事情報から入金・支払を開いてください。';}else if(await saveCash()){location.href=window.jobHrefFor('report.html?id='+encodeURIComponent(jobId)+'&type=invoice&card='+encodeURIComponent(incomes[index].id));}
+  const index=Number(invoiceButton.dataset.invoice),row=incomes[index];
+  const feedback=message=>{el('status').textContent=message;const near=el('invoice-feedback-'+index);if(near)near.textContent=message;};
+  if(saving){feedback('保存中です。完了後にもう一度押してください。');return;}
+  try{
+   if(!row?.invoice){feedback('請求書に記載する請求日を入力してください。');document.querySelector(`[data-group="income"][data-index="${index}"][data-key="invoice"]`)?.focus();return;}
+   if(!String(row.name||'').trim()||row.amount===''||row.amount==null||!Number.isFinite(Number(row.amount))||Number(row.amount)<0){feedback('この入金カードの請求名・入金額を入力してください。');return;}
+   if(row.completionInvoice&&incomes.some(r=>!r.completionInvoice&&!(loadedJob?.history||[]).some(h=>h.type==='請求書'&&h.incomeCardId===r.id))){feedback('前の請求書が発行されていません。最終金以外の請求書をすべて出力してください。');return;}
+   if(row.completionInvoice&&!loadedJob?.completed){feedback('最終金の請求書には工事情報の完工日が必要です。');return;}
+   if(!jobId){feedback('工事情報から入金・支払を開いてください。');return;}
+   feedback('入力内容を保存して、請求書を開いています…');
+   if(await saveCash()){location.href=window.jobHrefFor('report.html?id='+encodeURIComponent(jobId)+'&type=invoice&card='+encodeURIComponent(row.id));}
+   else feedback('請求書を開けませんでした。'+(el('status').textContent||'保存内容を確認してください。'));
+  }catch(error){feedback('請求書を開けませんでした。'+error.message);}
  }
+
 });
 const id=new URLSearchParams(location.search).get('id');if(id)el('back-link').href='construction.html?id='+encodeURIComponent(id);
 el('settlement-link').addEventListener('click',async e=>{if(jobId){e.preventDefault();if(await saveCash())location.href='settlement.html?id='+encodeURIComponent(jobId);}});
