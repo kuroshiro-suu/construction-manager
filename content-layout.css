@@ -43,7 +43,7 @@
  html body[data-screen=cash] .cash-card-form .field-note { display:block; margin:2px 0 0; font-size:10px; font-weight:400; line-height:1.5; }
  html body[data-screen=cash] .cash-card-form :is(input,select) { font-size:14px; padding:4px 6px; }
  html body[data-screen=cash] .cash-card-form input[data-money] { width:min(100%,240px); }
- html body[data-screen=cash] .cash-card-form input[type=date] { width:min(100%,220px); }
+ html body[data-screen=cash] .cash-card-form input[type=date] { width:min(100%,240px); }
  html body[data-screen=cash] .cash-metadata .budget output { width:min(100%,240px); min-height:34px; padding:4px 6px; font-size:14px; }
  html body[data-screen=cash] .cash-card-form>.cash-field--vendor { max-width:480px; }
  html body[data-screen=cash] .cash-comparison { border:1px solid #bdcbd6; }
@@ -145,7 +145,7 @@
  @media(min-width:751px) {
   html body[data-screen=cash] .card-heading { flex-wrap:wrap; gap:6px 8px; margin-bottom:6px; }
   html body[data-screen=cash] .cash-card-form { gap:6px; }
-  html body[data-screen=cash] .cash-card-form .cash-field { display:grid; align-items:center; grid-template-columns:140px minmax(0,220px); gap:6px; }
+  html body[data-screen=cash] .cash-card-form .cash-field { display:grid; align-items:center; grid-template-columns:140px minmax(0,240px); gap:6px; }
   html body[data-screen=cash] .cash-card-form .cash-field>:last-child { margin-top:0; }
   html body[data-screen=cash] .cash-card-form .field-note,
   html body[data-screen=cash] .cash-actual-help { display:none; }
@@ -159,9 +159,9 @@
   html body[data-screen=cash] .cash-metadata input,
   html body[data-screen=cash] .cash-metadata select { width:100%; }
   html body[data-screen=cash] .payment-metadata { grid-template-columns:repeat(2,minmax(0,1fr)); }
-  html body[data-screen=cash] .payment-metadata .budget { display:grid; grid-template-columns:140px minmax(0,220px); align-items:center; gap:6px; padding:3px 6px; border-right:1px solid #bdcbd6; font-size:11px; }
+  html body[data-screen=cash] .payment-metadata .budget { display:grid; grid-template-columns:140px minmax(0,240px); align-items:center; gap:6px; padding:3px 6px; border-right:1px solid #bdcbd6; font-size:11px; }
   html body[data-screen=cash] .payment-metadata .budget output { min-height:30px; padding:3px 6px; }
-  html body[data-screen=cash] .payment-metadata>.cash-field { grid-template-columns:140px minmax(0,220px); }
+  html body[data-screen=cash] .payment-metadata>.cash-field { grid-template-columns:140px minmax(0,240px); }
   html body[data-screen=cash] .cash-pair-head strong { padding:3px 6px; font-size:11px; }
   html body[data-screen=cash] .cash-pair>.cash-field { padding:3px 6px; }
   html body[data-screen=cash] .cash-card-form>.cash-field--vendor { max-width:none; grid-template-columns:48px minmax(0,400px); }
@@ -247,7 +247,7 @@
   html body[data-screen=cash] .cash-pair-head { display:none; }
   html body[data-screen=cash] .cash-pair { grid-template-columns:1fr; }
   html body[data-screen=cash] .cash-pair>.cash-field:nth-child(2) { border-left:0; border-top:1px solid #ccd7df; }
-  html body[data-screen=cash] .cash-pair input[type=date] { width:min(100%,220px); }
+  html body[data-screen=cash] .cash-pair input[type=date] { width:min(100%,240px); }
   html body[data-screen=cash] .cash-pair input[data-money] { width:min(100%,240px); }
   html body[data-screen=cash] .cash-actual-help { margin-left:0; border-left:0; }
   html body[data-screen=cash] .payment-metadata { grid-template-columns:1fr; }
