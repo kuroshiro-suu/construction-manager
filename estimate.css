@@ -83,3 +83,5 @@ table { min-width:1354px; }
 /* 2段ヘッダーの末尾は表全体の右端ではないため、提出金額の右罫線を残す。 */
 thead tr:nth-child(2) th:last-child { border-right:1px solid #c0ccd6; }
 thead tr:first-child th:nth-child(5),tbody td:nth-child(11),tfoot td:nth-child(4) { border-right:1px solid #a7b9c5; }
+
+.sheet-scroll.is-range-dragging,.sheet-scroll.is-range-dragging *{cursor:cell;user-select:none}
