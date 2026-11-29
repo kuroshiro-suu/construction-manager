@@ -4,7 +4,7 @@
 const el=id=>document.getElementById(id);
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const yen=value=>Number(value).toLocaleString('ja-JP');
-const fieldHints={income:{amount:'今回請求する金額',invoice:'請求書に記載する請求日',due:'請求書に記載する入金期限日',note:'請求書に記載する備考'},payment:{amount:'業者の請求書などを確認し、支払額が確定したら入力してください',due:'自社の締め日・支払日や業者の指定を確認し、日付が決まったら入力してください。クレジットカード払いの場合は、口座からの引落予定日を入力してください。カード利用日（決済日）は備考に記入してください。',completed:'この取引先の工事完了日です（工事全体の完工日とは別）'}};
+const fieldHints={income:{amount:'今回請求する金額',invoice:'請求書に記載する請求日',due:'請求書に記載する入金期限日',note:'請求書に記載する備考（任意）'},payment:{amount:'業者の請求書などを確認し、支払額が確定したら入力してください',due:'自社の締め日・支払日や業者の指定を確認し、日付が決まったら入力してください。クレジットカード払いの場合は、口座からの引落予定日を入力してください。カード利用日（決済日）は備考に記入してください。',completed:'この取引先の工事完了日です（工事全体の完工日とは別）（任意）',note:'必要に応じて補足事項を記入してください（任意）'}};
 let incomes=[{name:'御請求書',amount:'330000',method:'振込',invoice:'',due:'',actual:'',note:''}];
 let payments=[
  {vendor:'リンナイ',budget:187000,amount:'',completed:'',due:'',actual:'',note:''},
