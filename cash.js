@@ -20,7 +20,7 @@ async function saveCash(){if(!jobId)return false;if(saving)return false;saving=t
 saveButton.onclick=saveCash;
 function input(group,index,key,label,type='text',extra='') {
  const row=group==='income'?incomes[index]:payments[index];
- const hint=group==='income'?({amount:'今回請求する金額',invoice:'請求書に記載する請求日',due:'請求書に記載する入金期限日',note:'請求書に記載する備考'}[key]||''):'';return `<label><span>${label}${hint?'<small class="field-note">※'+hint+'</small>':''}</span><input aria-label="${group==='income'?'入金'+(index+1):row.vendor+' 支払'+(index+1)} ${label}" data-group="${group}" data-index="${index}" data-key="${key}" type="${type}" value="${esc(row[key])}" ${type==='number'?'data-money min="0" step="1"':''} ${extra}></label>`;
+ const hint=group==='income'?({amount:'今回請求する金額',invoice:'請求書に記載する請求日',due:'請求書に記載する入金期限日',note:'請求書に記載する備考'}[key]||''):({amount:'業者の請求書などを確認し、支払額が確定したら入力してください',due:'自社の締め日・支払日や業者の指定を確認し、日付が決まったら入力してください'}[key]||'');return `<label><span>${label}${hint?'<small class="field-note">※'+hint+'</small>':''}</span><input aria-label="${group==='income'?'入金'+(index+1):row.vendor+' 支払'+(index+1)} ${label}" data-group="${group}" data-index="${index}" data-key="${key}" type="${type}" value="${esc(row[key])}" ${type==='number'?'data-money min="0" step="1"':''} ${extra}></label>`;
 }
 function currentPosition(){try{return window.cashLedger.position({...loadedJob,id:jobId||'sample',income:incomes.map((r,i)=>({...r,id:r.id||'sample-income-'+i}))},payments.map((r,i)=>({...r,id:r.id||'sample-payment-'+i,job:jobId||'sample'})));}catch{return null;}}
 function balance(group,row){const position=currentPosition();return position?.[group==='income'?'incomes':'payments'].find(r=>r.id===(row.id||'sample-'+group+'-'+(group==='income'?incomes:payments).indexOf(row)));}
