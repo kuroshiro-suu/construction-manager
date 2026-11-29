@@ -11,7 +11,7 @@ const noPaymentNeeded=r=>r.amount===0&&!r.pendingActual;
 const isUnpaid=r=>!r.settled&&!noPaymentNeeded(r);
 const jobLink=r=>r.job?`<a class="job-name" href="construction.html?id=${encodeURIComponent(r.job)}">${esc(r.name)}</a>`:`<span class="job-name">${esc(r.name)}</span>`;
 const badge=r=>`<span class="badge ${r.settled||noPaymentNeeded(r)?'paid':''}">${r.pendingActual?'実績支払額未入力':noPaymentNeeded(r)?'支払不要':r.settled?(r.adjusted?'精算済（調整）':'支払済'):r.cash>0?'一部支払':'未払'}</span>`;
-const amountText=r=>isPending(r)?`<span class="budget-amount">実行予算 ${yen(r.budget)}</span><span class="amount-hint">（未確定）</span>`:yen(r.amount);
+const amountText=r=>isPending(r)?'未確定':yen(r.amount);
 
 function render(){
  try{load();}catch(e){rows=[];el('outstanding-total').textContent='—';el('count').textContent=e.message;el('payment-rows').textContent='保存データを確認できないため表示を停止しています。';el('payment-cards').textContent='';return;}
