@@ -34,13 +34,13 @@ const rowValue=v=>v!==null&&v!==undefined&&String(v).trim()!=='';
 function removeButton(group,row,i){const rows=group==='income'?incomes:payments,reason=window.cashStore.deletionReason(loadedJob||{},group,rows,i);if(reason&&(group!=='payment'||!window.cashStore.isAddedPayment(rows,i)))return '';return `<button class="split-button" data-remove-card="${group}" data-remove-index="${i}" ${reason?'disabled title="'+esc(reason)+'" aria-label="削除できません：'+esc(reason)+'"':''}>削除</button>`;}
 function refreshRemoveButtons(){document.querySelectorAll('[data-card-remove-slot]').forEach(slot=>{const group=slot.dataset.cardRemoveSlot,index=Number(slot.dataset.cardIndex),row=(group==='income'?incomes:payments)[index];slot.innerHTML=removeButton(group,row,index);});}
 function invoiceRequirements(row){return '<strong>請求書の出力条件</strong><br>共通：請求名・入金額・請求日が入力されていることが必要'+(row.completionInvoice?'<br>最終金：完工（工事情報の完工日が入力されている）であることと、他の請求書がすべて出力済みであることが必要':'');}
-function inputHelp(group){const names={actual:group==='payment'?'実績支払日':'実績入金日',amount:group==='payment'?'確定支払額（税込）':'入金額（税込）',invoice:'請求日',due:group==='payment'?'支払予定日':'入金期限日',completed:'完了日',note:'備考'};return '<details class="cash-input-help"><summary>入力のヒント</summary><dl>'+Object.entries(fieldHints[group]).map(([key,hint])=>'<div><dt>'+names[key]+'</dt><dd>'+hint+'</dd></div>').join('')+'</dl>'+(group==='payment'?'<p>支払実績：日付だけ先に保存できます。実績額は分かり次第入力してください。</p>':'')+'</details>';}
+function inputHelp(group){const names={actual:group==='payment'?'実績支払日':'実績入金日',amount:group==='payment'?'確定支払額（税込）':'入金額（税込）',invoice:'請求日',due:group==='payment'?'支払予定日':'入金期限日',completed:'完了日',note:'備考'};return '<details class="cash-input-help"><summary>入力のヒント</summary><dl>'+Object.entries(fieldHints[group]).map(([key,hint])=>'<div><dt>'+names[key]+'</dt><dd>'+hint+'</dd></div>').join('')+'</dl>'+(group==='payment'?'<p>※支払実績欄は日付だけ先に保存できます。金額は後ほど、分かり次第入力できます。</p>':'')+'</details>';}
 function comparison(group,i){
  const payment=group==='payment';
  return `<div class="cash-comparison"><div class="cash-pair-head"><strong>${payment?'確定額・支払予定':'請求・入金予定'}</strong><strong>${payment?'支払実績':'入金実績'}</strong></div>
  <div class="cash-pair cash-pair--amount">${payment?input(group,i,'amount','確定支払額（税込）','number','placeholder="未確定"'):input(group,i,'amount','入金額（税込）','number')}${input(group,i,'actualAmount',payment?'実績支払額（税込）':'実績入金額','number')}</div>
  <div class="cash-pair cash-pair--date">${input(group,i,'due',payment?'支払予定日':'入金期限日','date')}${input(group,i,'actual',payment?'実績支払日':'実績入金日','date')}</div>
- ${payment?'<p class="cash-actual-help">日付だけ先に保存できます。実績額は分かり次第入力してください。</p>':''}</div>`;
+ ${payment?'<p class="cash-actual-help">※支払実績欄は日付だけ先に保存できます。金額は後ほど、分かり次第入力できます。</p>':''}</div>`;
 }
 function renderIncome(){
  el('income-cards').innerHTML=incomes.map((row,i)=>`<article aria-label="入金カード${i+1}"><div class="card-heading"><h3>入金 ${i+1}</h3><span data-card-remove-slot="income" data-card-index="${i}">${removeButton('income',row,i)}</span>${inputHelp('income')}${state('income',i)}</div><div class="cash-card-form">
