@@ -31,7 +31,7 @@ function contractAmount(job) {
   const net = Number(job.contract);
   if (!Number.isFinite(net)) return '—';
   const gross = net + Math.floor(net * (job.taxRate ?? demoTaxRate) / 100);
-  return `${net.toLocaleString('ja-JP')}（${gross.toLocaleString('ja-JP')}）`;
+  return `<span class="contract-amount"><span class="contract-net">${net.toLocaleString('ja-JP')}</span><span class="contract-gross">（${gross.toLocaleString('ja-JP')}）</span></span>`;
 }
 
 function jobPeriod(job) {

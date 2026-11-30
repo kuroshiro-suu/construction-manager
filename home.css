@@ -20,6 +20,9 @@ body[data-page="index"] .finance-nav { grid-template-columns: 1fr 1fr; gap: 12px
 body[data-page="index"] .finance-nav .ledger-button { min-height: 74px; font-size: 18px; background: var(--card); }
 body[data-page="index"] .finance-nav [aria-pressed="true"] { background: #eaf1f6; border-color: #7a9bb5; }
 .mobile-amount-guide { display: none; }
+/* 税込欄は100万円台まで同じ幅にし、税抜額の下一桁も各工事で揃える。 */
+#jobs-panel .contract-amount { display: inline-grid; grid-template-columns: max-content max-content; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+#jobs-panel .contract-gross { min-width: calc(9ch + 2em); }
 .home-prototype-note { margin: 16px 0 0; font-size: 12px; color: var(--muted); }
 .settings-menu { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 24px; }
 .settings-menu .btn { min-height: 52px; text-align: left; white-space: normal; }
