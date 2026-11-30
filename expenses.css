@@ -37,3 +37,6 @@ select{font:inherit;color:inherit;background:white;min-width:0;max-width:100%}.e
 @media(max-width:750px){.ledger,.entry-grid{min-width:0}.entry-grid tr{display:grid;grid-template-columns:1fr 1fr}.entry-grid td{display:block;grid-column:auto!important;grid-row:auto!important}.entry-grid td:nth-child(2),.entry-grid td:nth-child(6){grid-column:1/-1!important}.entry-grid td::before{display:block}.entry-grid select{height:44px;border:1px solid #aebfcd;border-radius:4px;font-size:16px}.ledger td[data-label=メモ]{grid-column:1/-1}.ledger td[data-label=日付]{color:#647586}}
 
 .expense-description{margin:9px 0 16px}.expense-description .account-note,.expense-description .entry-hint{margin:0;font-size:13px;line-height:1.65}.expense-description p+p{margin-top:3px}.expense-description p[hidden]{display:none}.report-actions{display:flex;align-items:center;justify-content:flex-end;gap:18px;margin-left:auto;flex-wrap:wrap}.report-actions .total-label{width:auto}.report-actions #report{white-space:nowrap}@media(max-width:750px){.report-actions{width:100%;justify-content:space-between;gap:10px}}
+
+/* 行追加と種別ヘルプは近くに置き、補助ボタンの間隔を分ける。 */
+.expense-entry-actions{display:flex;align-items:center;flex-wrap:wrap;gap:12px 24px}.expense-entry-actions .actions{flex-wrap:wrap}
