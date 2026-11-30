@@ -69,7 +69,7 @@ document.addEventListener('input',change);document.addEventListener('change',cha
 el('add-income').addEventListener('click',()=>{markDirty();incomes.push({id:crypto.randomUUID(),createdAt:new Date().toISOString(),name:'',amount:'',method:'',invoice:'',due:'',actual:'',note:'',completionInvoice:false});renderIncome();el('status').textContent='入金カードを追加しました。';});
 document.addEventListener('click',async event=>{
  const remove=event.target.closest('[data-remove-card]');if(remove){const group=remove.dataset.removeCard,index=Number(remove.dataset.removeIndex),rows=group==='income'?incomes:payments,reason=window.cashStore.deletionReason(loadedJob||{},group,rows,index);if(reason){el('status').textContent=reason;return;}if(group==='payment'){const row=rows[index],adjustments=window.cashLedger.activeAdjustments(loadedJob||{}).filter(a=>a.payment===row.id),hasInput=['amount','completed','due','note'].some(k=>rowValue(row[k]));if((hasInput||adjustments.length)&&!window.confirm('「'+(row.vendor||'支払先未入力')+'」の支払カードを削除します。入力済みの金額・日付・備考も削除されます。'+(adjustments.length?'関連する相殺調整'+adjustments.length+'件も取り消し、入金側の未入金残額を元に戻します。調整の取消履歴は残ります。':'')+'よろしいですか？'))return;confirmedPaymentIds.add(row.id);window.cashStore.cancelPaymentAdjustments(loadedJob,[row]);}markDirty();rows.splice(index,1);renderIncome();renderPayments();el('status').textContent=(group==='payment'?'支払':'入金')+'カードを削除しました。「入金・支払を保存」で反映します。';return;}
- const adjust=event.target.closest('[data-adjust]');if(adjust){const row=incomes[Number(adjust.dataset.adjust)];if(!jobId||!row.name||row.amount===''){el('status').textContent='調整元の請求名・金額を入力して保存してください。';return;}if(await saveCash())location.href='settlement.html?id='+encodeURIComponent(jobId)+'&income='+encodeURIComponent(row.id);return;}
+ const adjust=event.target.closest('[data-adjust]');if(adjust){const row=incomes[Number(adjust.dataset.adjust)];if(!jobId||!row.name||row.amount===''){el('status').textContent='調整元の請求名・金額を入力して保存してください。';return;}if(await saveCash())location.href=window.jobHrefFor('settlement.html?id='+encodeURIComponent(jobId)+'&income='+encodeURIComponent(row.id));return;}
  const split=event.target.closest('[data-split]');
  if(split){if(loadedJob?.posted){el('status').textContent='計上後の追加は追加工事で登録してください。';return;}const index=Number(split.dataset.split);markDirty();payments.splice(index+1,0,{id:crypto.randomUUID(),createdAt:new Date().toISOString(),job:jobId,splitFrom:payments[index].splitFrom||payments[index].id,vendor:payments[index].vendor,budget:0,amount:'',completed:'',due:'',actual:'',note:''});renderPayments();el('status').textContent='元のカードをそのまま残し、直下に支払カードを追加しました。';}
  const invoiceButton=event.target.closest('[data-invoice]');
@@ -91,6 +91,6 @@ document.addEventListener('click',async event=>{
 
 });
 const id=new URLSearchParams(location.search).get('id');if(id)el('back-link').href='construction.html?id='+encodeURIComponent(id);
-el('settlement-link').addEventListener('click',async e=>{if(jobId){e.preventDefault();if(await saveCash())location.href='settlement.html?id='+encodeURIComponent(jobId);}});
+el('settlement-link').addEventListener('click',async e=>{if(jobId){e.preventDefault();if(await saveCash())location.href=window.jobHrefFor('settlement.html?id='+encodeURIComponent(jobId));}});
 renderIncome();renderPayments();
 })();

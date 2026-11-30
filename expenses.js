@@ -11,14 +11,18 @@ const yen=n=>Number(n).toLocaleString('ja-JP')+'円';
 const expenseKey=window.cashLedger.EXPENSE_KEY;let expenseSnapshot=window.appStorage.getItem(expenseKey),loadError='';let ledger=[];try{ledger=structuredClone(window.cashLedger.expenseRows(expenseSnapshot));}catch(err){loadError=err.message;}let nextId=Math.max(0,...ledger.map(r=>typeof r.id==='number'?r.id:0))+1,mode='new',newDraft=Array.from({length:5},blank),editDraft=null,draft=[],before=null,history=[];
 async function saveLedger(next){if(loadError)throw Error(loadError);if(window.appStorage.getItem(expenseKey)!==expenseSnapshot)throw Error('別の画面で支出が変更されています。入力内容を控えて開き直してください。');const serialized=JSON.stringify({...JSON.parse(expenseSnapshot||'{"version":1}'),version:1,rows:next});window.cashLedger.expenseRows(serialized);if(window.cloudRuntime)await window.cloudRuntime.checkAccess();window.appStorage.setItem(expenseKey,serialized);if(window.cloudRuntime)await window.cloudRuntime.flush();expenseSnapshot=serialized;ledger=next;}
 const filled=row=>keys.some(key=>String(row[key]??'').trim()!=='');
-const valid=row=>window.cashLedger.day(row.date)&&row.content.trim()!==''&&row.amount!==''&&Number.isSafeInteger(Number(row.amount))&&Number(row.amount)>=0&&window.expenseOptions.validExtra(row);
+const valid=row=>window.cashLedger.day(row.date)&&row.content.trim()!==''&&(row.amount===null||row.amount===''||Number.isSafeInteger(Number(row.amount))&&Number(row.amount)>=0)&&window.expenseOptions.validExtra(row);
 function status(message){el('status').textContent=message;}
 function sum(rows){return rows.reduce((n,row)=>n+(Number(row.amount)||0),0);}
-function renderLedger(){
+function visibleRows(){
  const query=el('search').value.trim().toLowerCase(),month=el('month').value;
  const rows=ledger.map((r,index)=>({...r,_order:index})).filter(row=>(!month||row.date.startsWith(month))&&(!query||(row.content+' '+(row.category||'')+' '+(row.method||'')+' '+row.note).toLowerCase().includes(query))).sort((a,b)=>window.listOrder.newest({...a,sortDate:a.date},{...b,sortDate:b.date}));
- el('ledger-rows').innerHTML=rows.map(row=>`<tr><td data-label="日付">${esc(row.date.replaceAll('-','/'))}</td><td data-label="内容">${esc(row.content)}</td><td data-label="金額" class="amount">${yen(row.amount)}</td><td data-label="種別">${esc(row.category||'—')}</td><td data-label="支払方法">${esc(row.method||'—')}</td><td data-label="メモ">${esc(row.note)}</td></tr>`).join('')||'<tr><td colspan="6" class="empty">該当する支出はありません。</td></tr>';
- el('ledger-total').textContent=yen(sum(rows));el('list-count').textContent=`${rows.length}件表示 ／ 登録${ledger.length}件`;
+ return rows;
+}
+function renderLedger(){
+ const rows=visibleRows();
+ el('ledger-rows').innerHTML=rows.map(row=>`<tr><td data-label="日付">${esc(row.date.replaceAll('-','/'))}</td><td data-label="内容">${esc(row.content)}</td><td data-label="金額" class="amount">${row.amount===null||row.amount===''?'未確定':yen(row.amount)}</td><td data-label="種別">${esc(row.category||'—')}</td><td data-label="支払方法">${esc(row.method||'—')}</td><td data-label="メモ">${esc(row.note)}</td></tr>`).join('')||'<tr><td colspan="6" class="empty">該当する支出はありません。</td></tr>';
+ el('ledger-total').textContent=yen(sum(rows));el('list-count').textContent=`${rows.length}件表示 ／ 登録${ledger.length}件`+((rows.filter(r=>r.amount===null||r.amount==='').length)?` ／ 金額未確定 ${rows.filter(r=>r.amount===null||r.amount==='').length}件（合計に含めません）`:'');
 }
 function renderDraft(){
  el('entry-rows').innerHTML=draft.map((row,i)=>`<tr>${keys.map(key=>['category','method'].includes(key)?`<td data-label="${labels[key]}"><select data-row="${i}" data-key="${key}" aria-label="${i+1}行目 ${labels[key]}"><option value="">選択してください</option>${[...new Set([...(key==='category'?categories:window.expenseOptions.methods),...(row[key]?[row[key]]:[])])].map(v=>`<option value="${esc(v)}" ${v===row[key]?'selected':''}>${esc(v)}</option>`).join('')}</select></td>`:`<td data-label="${labels[key]}"><input data-row="${i}" data-key="${key}" aria-label="${i+1}行目 ${labels[key]}" type="${key==='date'?'date':key==='amount'?'number':'text'}" ${key==='amount'?'data-money min="0" step="1"':''} value="${esc(row[key])}"></td>`).join('')}</tr>`).join('');
@@ -50,7 +54,7 @@ el('undo').addEventListener('click',()=>{if(!history.length)return;draft=history
 el('register').addEventListener('click',async()=>{
  const errors=[];
  draft.forEach((row,i)=>{if((mode==='edit'||filled(row))&&!valid(row))errors.push(i);});
- if(errors.length){errors.forEach(i=>el('entry-rows').children[i].classList.add('invalid'));status(`${errors.map(i=>i+1).join('・')}行目の日付・内容・金額を確認してください。「その他」はメモも必要です。入力途中の行はそのまま残しています。`);return;}
+ if(errors.length){errors.forEach(i=>el('entry-rows').children[i].classList.add('invalid'));status(`${errors.map(i=>i+1).join('・')}行目の日付・内容・金額を確認してください。金額空欄は未確定として保存できます。「その他」はメモも必要です。入力途中の行はそのまま残しています。`);return;}
  if(mode==='new'){
   const entries=draft.filter(filled);if(!entries.length){status('入力した支出はまだありません。');return;}
   try{await saveLedger([...ledger,...entries.map(row=>({...row,id:nextId++,createdAt:new Date().toISOString()}))]);}catch(err){status(err.message);return;}newDraft=Array.from({length:5},blank);draft=newDraft;back(`${entries.length}件を保存しました。収支台帳へ反映します。`);
@@ -58,6 +62,7 @@ el('register').addEventListener('click',async()=>{
 });
 el('search').addEventListener('input',renderLedger);el('month').addEventListener('input',renderLedger);el('clear-filter').addEventListener('click',()=>{el('search').value='';el('month').value='';renderLedger();});
 window.attachSimpleGrid({root:el('entry-rows'),columns:keys.length,keys,allowAppend:()=>mode==='new',read:()=>draft.map(row=>keys.map(key=>row[key])),commit:next=>{remember(draft);draft=next.map((row,i)=>({...draft[i],...Object.fromEntries(keys.map((key,c)=>[key,row[c]]))}));renderDraft();},undo:()=>el('undo').click(),status,normalize:(v,c)=>{if(c===0&&v){v=v.replaceAll('/','-');const match=v.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);if(!match)throw Error('発生日は年/月/日で貼り付けてください。');v=match[1]+'-'+match[2].padStart(2,'0')+'-'+match[3].padStart(2,'0');const date=new Date(v+'T00:00:00Z');if(!Number.isFinite(date.getTime())||date.toISOString().slice(0,10)!==v)throw Error('発生日を確認してください。');}if(c===3&&v&&!categories.includes(v))throw Error('事業者区分に合った種別を選択してください。');if(c===4&&v&&!window.expenseOptions.methods.includes(v))throw Error('支払方法は候補から選択してください。');if(c===2&&v){v=v.trim().replaceAll(',','');if(!/^\d+(?:\.\d+)?$/.test(v)||!Number.isFinite(Number(v)))throw Error('支出額は0以上の数値にしてください。');}return v;}});
+el('csv-export').addEventListener('click',()=>{if(loadError){status(loadError);return;}const rows=visibleRows(),url=URL.createObjectURL(new Blob([window.expenseCsv.encode(rows)],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='支出台帳_'+new Date().toISOString().slice(0,10)+'.csv';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);status('表示中の支出'+rows.length+'件をCSV出力しました。金額空欄は未確定です。');});
 renderLedger();
-if(loadError){status(loadError+' 既存データ保護のため編集を止めています。');el('new-entry').disabled=el('edit-entry').disabled=true;}else if(new URLSearchParams(location.search).get('view')==='new')open('new');
+if(loadError){status(loadError+' 既存データ保護のため編集を止めています。');el('csv-export').disabled=el('new-entry').disabled=el('edit-entry').disabled=true;}else if(new URLSearchParams(location.search).get('view')==='new')open('new');
 })();

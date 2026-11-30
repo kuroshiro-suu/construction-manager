@@ -21,10 +21,10 @@ let rows = [
 ];
 const jobId=new URLSearchParams(location.search).get('id');
 const store=window.estimateStore.create(window.appStorage);let opened=null,blocked=false,dirty=false;
-if(jobId){el('back-link').href='construction.html?id='+encodeURIComponent(jobId);try{opened=store.open(jobId);rows=opened.job.estimate?structuredClone(opened.job.estimate.rows):Array.from({length:12},blank);el('estimate-job').textContent=(window.cloudRuntime?.jobNo||opened.job.id)+' ／ '+opened.job.name;document.title=opened.job.name+'｜見積エディタ';blocked=Boolean((opened.job.ordered||opened.job.posted)&&!opened.job.estimate);el('estimate-notice').textContent=blocked?'この工事は既に確定した金額があります。元の見積明細が未登録のため編集・保存を止めています。既存金額は変更しません。':'この工事専用の見積です。「見積を保存」で保存し、工事情報の金額と支払カードの実行予算に反映します。保存先はこのブラウザ内です。';}catch(e){blocked=true;rows=[];el('estimate-job').textContent='工事を開けません';el('estimate-notice').textContent=e.message;}}
+if(jobId){el('back-link').href='construction.html?id='+encodeURIComponent(jobId);try{opened=store.open(jobId);rows=opened.job.estimate?structuredClone(opened.job.estimate.rows):Array.from({length:12},blank);el('estimate-job').textContent=(window.cloudRuntime?.jobNo||opened.job.id)+' ／ '+opened.job.name;document.title=opened.job.name+'｜見積エディタ';blocked=Boolean((opened.job.posted||opened.job.ordered&&opened.job.category!=='自社')&&!opened.job.estimate);el('estimate-notice').textContent=blocked?'この工事は既に確定した金額があります。元の見積明細が未登録のため編集・保存を止めています。既存金額は変更しません。':'この工事専用の見積です。「見積を保存」で保存し、工事情報の金額と支払カードの実行予算に反映します。保存先はこのブラウザ内です。';}catch(e){blocked=true;rows=[];el('estimate-job').textContent='工事を開けません';el('estimate-notice').textContent=e.message;}}
 else{el('save-estimate').hidden=true;}
-function locked(key){return blocked||Boolean(opened?.job.ordered&&['qq','qu','qp'].includes(key))||Boolean(opened?.job.posted&&['cq','cu','cp','vendor'].includes(key));}
-const structureLocked=()=>blocked||Boolean(opened?.job.ordered||opened?.job.posted);
+function locked(key){return blocked||Boolean((opened?.job.posted||opened?.job.ordered&&opened?.job.category!=='自社')&&['qq','qu','qp'].includes(key))||Boolean(opened?.job.posted&&['cq','cu','cp','vendor'].includes(key));}
+const structureLocked=()=>blocked||Boolean(opened?.job.posted||opened?.job.ordered&&opened?.job.category!=='自社');
 function changed(){if(!jobId||blocked)return;dirty=true;el('save-estimate').textContent='見積を保存（未保存）';}
 const grid=window.estimateGrid,columns=grid.columns;
 let selected=0,anchor=[0,0],end=[0,0],beforeEdit=null,editing=false,navigating=false,dragSelection=null;
