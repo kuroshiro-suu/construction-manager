@@ -49,3 +49,6 @@
  .cards dd { margin-top:1px; font-size:12px; }
  .payment-memo::before { content:'備考'; display:block; margin-bottom:2px; color:#647586; font-size:11px; }
 }
+
+/* 確認用の説明と全期間合計の補足を空行なしで並べる。 */
+#payment-entry-note{margin-bottom:0}#payment-total-note{margin-top:0}
