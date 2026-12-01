@@ -1,14 +1,17 @@
 /* 受注・完工・計上の条件。確定済みの操作は別途拒否する。 */
 (function(root){'use strict';const cash=typeof module==='object'?require('./cash-store'):root.cashStore,ledger=typeof module==='object'?require('./cash-ledger'):root.cashLedger;
 const money=v=>v!==null&&v!==undefined&&v!==''&&Number.isSafeInteger(Number(v))&&Number(v)>=0;
+// 見積から計算される参照予算は、値引き等による負数も保持する。
+// 確定支払額・実績額の非負条件とは分ける。
+const budgetInteger=v=>(typeof v==='number'||typeof v==='string'&&v.trim()!=='')&&Number.isSafeInteger(Number(v));
 
-function budgetMatch(db,id){try{const j=cash.jobOf(db,id),e=j.estimate;if(!e||e.jobId!==id||!Array.isArray(e.rows))return {ok:false};let expected=0;for(const {gross}of cash.budgetGroups(j,true).values()){if(!money(gross))return {ok:false};expected+=gross;}const pays=db.payments.filter(p=>p.job===id);if(!pays.every(p=>money(p.budget)))return {ok:false};const actual=pays.reduce((n,p)=>n+Number(p.budget),0);return {expected,actual,ok:money(expected)&&money(actual)&&Math.abs(expected-actual)<=1};}catch{return {ok:false};}}
+function budgetMatch(db,id){try{const j=cash.jobOf(db,id),e=j.estimate;if(!e||e.jobId!==id||!Array.isArray(e.rows))return {ok:false};let expected=0;for(const {gross}of cash.budgetGroups(j,true).values()){if(!budgetInteger(gross))return {ok:false};expected+=gross;}const pays=db.payments.filter(p=>p.job===id);if(!pays.every(p=>budgetInteger(p.budget)))return {ok:false};const actual=pays.reduce((n,p)=>n+Number(p.budget),0);return {expected,actual,ok:budgetInteger(expected)&&budgetInteger(actual)&&Math.abs(expected-actual)<=1};}catch{return {ok:false};}}
 function budgetDiagnostic(db,id){
  const result=budgetMatch(db,id),format=n=>Number(n).toLocaleString('ja-JP',{maximumFractionDigits:10})+'円';
  try{
   const job=cash.jobOf(db,id),rows=job.estimate?.rows,pays=db.payments.filter(p=>p.job===id);
   if(!Array.isArray(rows)||job.estimate.jobId!==id)return '保存済みの見積と工事の対応を確認できません。見積エディタを開いて保存内容を確認してください。';
-  const invalid=pays.filter(p=>!money(p.budget));
+  const invalid=pays.filter(p=>!budgetInteger(p.budget));
   if(invalid.length)return '実行予算が未設定、または整数でない支払カードがあります：'+invalid.map(p=>(p.vendor||'支払先未入力')+'（実行予算：'+(p.budget===null||p.budget===undefined||p.budget===''?'未設定':String(p.budget)+'円')+'）').join('、')+'。';
   if(result.expected===undefined)return '見積の原価・税率から整数の実行予算を計算できません。原価の数量と単価を確認してください。';
   const notes=['照合額：見積 '+format(result.expected)+' ／ 保存済み支払カード '+format(result.actual)+' ／ 差額 '+format(Math.abs(result.expected-result.actual))+'。取引先ごとに消費税を計算し、端数差は1円まで許容します。'];
