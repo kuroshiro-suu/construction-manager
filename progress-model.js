@@ -2,14 +2,14 @@
 (function(root){'use strict';const cash=typeof module==='object'?require('./cash-store'):root.cashStore,ledger=typeof module==='object'?require('./cash-ledger'):root.cashLedger;
 const money=v=>v!==null&&v!==undefined&&v!==''&&Number.isSafeInteger(Number(v))&&Number(v)>=0;
 
-function budgetMatch(db,id){try{const j=cash.jobOf(db,id),e=j.estimate;if(!e||e.jobId!==id||!Array.isArray(e.rows))return {ok:false};const rate=Number(j.taxRate??10);if(!Number.isFinite(rate)||rate<0)return {ok:false};const vendors=new Map();for(const r of e.rows){if(!r||typeof r.cq!=='string'||typeof r.cp!=='string')return {ok:false};if(r.cq===''||r.cp==='')continue;const n=Number(r.cq)*Number(r.cp);if(!Number.isFinite(n))return {ok:false};const key=r.vendor||'';vendors.set(key,(vendors.get(key)||0)+n);}let expected=0;for(const net of vendors.values()){const gross=net+Math.floor(net*rate/100);if(!money(gross))return {ok:false};expected+=gross;}const pays=db.payments.filter(p=>p.job===id);if(!pays.every(p=>money(p.budget)))return {ok:false};const actual=pays.reduce((n,p)=>n+Number(p.budget),0);return {expected,actual,ok:money(expected)&&money(actual)&&Math.abs(expected-actual)<=1};}catch{return {ok:false};}}
+function budgetMatch(db,id){try{const j=cash.jobOf(db,id),e=j.estimate;if(!e||e.jobId!==id||!Array.isArray(e.rows))return {ok:false};let expected=0;for(const {gross}of cash.budgetGroups(j,true).values()){if(!money(gross))return {ok:false};expected+=gross;}const pays=db.payments.filter(p=>p.job===id);if(!pays.every(p=>money(p.budget)))return {ok:false};const actual=pays.reduce((n,p)=>n+Number(p.budget),0);return {expected,actual,ok:money(expected)&&money(actual)&&Math.abs(expected-actual)<=1};}catch{return {ok:false};}}
 function budgetDiagnostic(db,id){
  const result=budgetMatch(db,id),format=n=>Number(n).toLocaleString('ja-JP',{maximumFractionDigits:10})+'円';
  try{
   const job=cash.jobOf(db,id),rows=job.estimate?.rows,pays=db.payments.filter(p=>p.job===id);
   if(!Array.isArray(rows)||job.estimate.jobId!==id)return '保存済みの見積と工事の対応を確認できません。見積エディタを開いて保存内容を確認してください。';
   const invalid=pays.filter(p=>!money(p.budget));
-  if(invalid.length)return '実行予算が未設定、または整数でない支払カードがあります：'+invalid.map(p=>p.vendor||'支払先未入力').join('、')+'。';
+  if(invalid.length)return '実行予算が未設定、または整数でない支払カードがあります：'+invalid.map(p=>(p.vendor||'支払先未入力')+'（実行予算：'+(p.budget===null||p.budget===undefined||p.budget===''?'未設定':String(p.budget)+'円')+'）').join('、')+'。';
   if(result.expected===undefined)return '見積の原価・税率から整数の実行予算を計算できません。原価の数量と単価を確認してください。';
   const notes=['照合額：見積 '+format(result.expected)+' ／ 保存済み支払カード '+format(result.actual)+' ／ 差額 '+format(Math.abs(result.expected-result.actual))+'。取引先ごとに消費税を計算し、端数差は1円まで許容します。'];
   const missing=rows.filter(r=>!r.vendor&&r.cq!==''&&r.cp!==''&&Number(r.cq)*Number(r.cp)!==0);
