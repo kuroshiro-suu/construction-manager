@@ -57,3 +57,5 @@ body[data-page="index"] .list-table td { padding: 16px 10px; font-size: 14px; }
   body[data-page="index"] :is(.linkish, .cardmeta, .field label) { color: var(--accentDark); }
   body[data-page="index"] .btn.primary:hover { background: #315f81; }
 }
+
+.progress-check-detail{display:block;margin:5px 0 8px;font-size:12px;line-height:1.6;color:var(--muted,#617589);overflow-wrap:anywhere}
