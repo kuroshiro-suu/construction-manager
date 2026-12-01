@@ -1,14 +1,14 @@
-/* UI試作。既存マスターや工事データへは書き込まない。 */
+/* 業者マスター保存。表示名変更は確認後に見積・支払へ反映する。 */
 (()=>{'use strict';
 const $=id=>document.getElementById(id);
 const headers=['表示名','業者名','担当者','電話番号','FAX','メール','郵便番号','住所','金融機関','支店名','口座種別','口座番号','口座名義','締め日','支払日','備考'];
 headers.push('業種','建設業の許可','石綿作業主任者');
 const widths=[150,210,130,150,150,210,110,270,150,140,110,130,210,100,130,180];
 widths.push(180,230,150);
-const blank=()=>headers.map(()=>'');
-const store=window.vendorStore.create(window.appStorage,window.appSessionStorage);let rows=[];try{rows=store.read();}catch(e){$('status').textContent=e.message;$('save').disabled=true;throw e;}if(!rows.length)rows=Array.from({length:12},blank);
+const blank=()=>Object.assign(headers.map(()=>''),{masterId:crypto.randomUUID()});
+let store=window.vendorStore.create(window.appStorage,window.appSessionStorage);let rows=[];try{rows=store.read();}catch(e){$('status').textContent=e.message;$('save').disabled=true;throw e;}if(!rows.length)rows=Array.from({length:12},blank);
 let oldQualifications={};try{oldQualifications=JSON.parse(window.appSessionStorage.getItem('vendor_ui_qualifications')||'{}');}catch(e){}
-rows=rows.map((r,i)=>window.vendorSchema.normalize(r,oldQualifications[i]||[]));
+rows=rows.map((r,i)=>Object.assign(window.vendorSchema.normalize(r,oldQualifications[i]||[]),{masterId:store.ids()[i]||r.masterId||crypto.randomUUID()}));
 let baseline=JSON.stringify(rows);window.addEventListener('beforeunload',e=>{if(JSON.stringify(rows)!==baseline){e.preventDefault();e.returnValue='';}});
 let anchor=[0,0],end=[0,0],history=[],before=null,dragging=false;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -40,7 +40,7 @@ $('rows').addEventListener('keydown',e=>{if(e.isComposing)return;const i=e.targe
 });
 function undo(){if(!history.length)return;rows=history.pop();anchor=end=[Math.min(anchor[0],rows.length-1),anchor[1]];render();$('undo').disabled=!history.length;$('status').textContent='直前の編集を元に戻しました。';}
 $('undo').onclick=undo;$('add').onclick=()=>{remember();rows.push(...Array.from({length:10},blank));render();};$('insert').onclick=()=>{remember();const at=bounds()[0];rows.splice(at,0,blank());render();};$('delete').onclick=()=>{const [a,b]=bounds();remember();rows.splice(a,b-a+1);if(!rows.length)rows.push(blank());anchor=end=[Math.min(a,rows.length-1),0];render();};
-$('save').onclick=async()=>{let invalid=[];rows.forEach((r,i)=>{if(r.some(Boolean)&&(!r[0].trim()||(r[10]&&!['普通','当座'].includes(r[10]))||(r[18]!==''&&r[18]!=='〇')))invalid.push(i);});$('rows').querySelectorAll('tr').forEach((tr,i)=>tr.querySelectorAll('td').forEach(td=>td.classList.toggle('invalid',invalid.includes(i))));$('status').textContent=invalid.length?`${invalid.map(i=>i+1).join('、')}行目の表示名・口座種別・石綿作業主任者（〇／空欄）を確認してください。`:'入力内容を確認しました。';if(!invalid.length){try{if(window.cloudRuntime)await window.cloudRuntime.checkAccess();store.save(rows);if(window.cloudRuntime)await window.cloudRuntime.flush();baseline=JSON.stringify(rows);$('status').textContent='保存しました。業者一覧・見積の取引先候補に反映しました。';}catch(e){$('status').textContent=e.message+' 入力内容はこの画面に残っています。';}}};
+$('save').onclick=async()=>{let invalid=[];rows.forEach((r,i)=>{if(r.some(Boolean)&&(!r[0].trim()||(r[10]&&!['普通','当座'].includes(r[10]))||(r[18]!==''&&r[18]!=='〇')))invalid.push(i);});$('rows').querySelectorAll('tr').forEach((tr,i)=>tr.querySelectorAll('td').forEach(td=>td.classList.toggle('invalid',invalid.includes(i))));$('status').textContent=invalid.length?`${invalid.map(i=>i+1).join('、')}行目の表示名・口座種別・石綿作業主任者（〇／空欄）を確認してください。`:'入力内容を確認しました。';if(!invalid.length){$('save').disabled=true;try{if(window.cloudRuntime)await window.cloudRuntime.checkAccess();const expectedDB=window.appStorage.getItem('construction_demo_v02');if(!window.cloudRuntime){const before=JSON.parse(window.appStorage.getItem(window.vendorStore.KEY)||'null'),map=window.vendorNames.renameMap(before,store.prepare(rows)),plan=window.vendorNames.apply(JSON.parse(expectedDB||'{"jobs":[],"payments":[]}'),map,window.cashStore);if(plan.changedJobs&&!window.confirm(window.vendorNames.confirmation(plan))){$('status').textContent='保存を取り消しました。';return;}}store.save(rows,{expectedDB});if(window.cloudRuntime)await window.cloudRuntime.flush({confirmVendorRename:plan=>window.confirm(window.vendorNames.confirmation(plan))});baseline=JSON.stringify(rows);$('status').textContent='保存しました。表示名の変更を見積・支払先へ反映しました。支払カードや実績は統合していません。';}catch(e){store=window.vendorStore.create(window.appStorage,window.appSessionStorage);$('status').textContent=e.message+' 入力内容はこの画面に残っています。';}finally{$('save').disabled=false;}}};
 
 document.querySelector('.view-link').addEventListener('click',event=>{if(JSON.stringify(rows)!==baseline){event.preventDefault();$('status').textContent='変更が未保存です。「保存」してから業者一覧を開いてください。';}});
 window.attachGridMenu({root:$('rows'),select:i=>{const p=[+i.dataset.r,+i.dataset.c],[a,b,c,d]=bounds();if(p[0]<a||p[0]>b||p[1]<c||p[1]>d)anchor=end=p;paint();},stamp:()=>JSON.stringify([rows,anchor,end]),copy:()=>{const[a,b,c,d]=bounds();return window.estimateGrid.encode(rows.slice(a,b+1).map(r=>r.slice(c,d+1)));},paste:pasteRange,clear,undo,status:message=>$('status').textContent=message});

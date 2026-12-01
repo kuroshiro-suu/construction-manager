@@ -46,3 +46,5 @@ header { max-width:1120px; margin:auto; padding:28px 28px 24px; display:flex; al
 .cash-field .date-clear{margin-left:6px;min-height:24px;padding:1px 5px;border:1px solid #b6c7d6;border-radius:3px;background:#fff;color:#375b78;font:inherit;font-size:11px;line-height:1.4;vertical-align:middle}
 .cash-field .date-clear:disabled{opacity:.45;cursor:default}
 @media(max-width:750px){.cash-field .date-clear{min-height:30px;padding:3px 6px}}
+
+.vendor-total{display:flex;flex-wrap:wrap;gap:5px 18px;padding:10px 12px;margin-bottom:10px;background:#edf3f6;border:1px solid #b7c9d5;border-radius:5px;font-size:12px;line-height:1.6}.vendor-total strong{flex-basis:100%;font-size:13px}
