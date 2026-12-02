@@ -30,8 +30,7 @@
 
 @media screen{html body .home-menu .home-entry{min-height:86px;font-size:21px}@media(max-width:600px){html body .home-menu .home-entry{min-height:72px;font-size:18px}}}
 
-.home-menu .ai-guide{margin-top:30px;padding-top:20px;border-top:1px solid #cbd7e0;color:#36566e;font-size:14px;line-height:1.7}
-.ai-guide-heading{display:flex;align-items:baseline;gap:10px}.ai-guide-heading h2{margin:0;font-size:16px;color:#254e70}.ai-guide-heading>span{font-size:12px;color:#738594}
-.ai-guide p{margin:9px 0 12px}.ai-guide-download{display:flex;align-items:center;justify-content:center;min-height:44px;padding:9px 14px;border:1px solid #9db6c9;border-radius:5px;background:#fff;color:#2e5f87;font-size:15px;font-weight:600;text-decoration:none}.ai-guide-download:hover{background:#edf4f9;border-color:#2e5f87}
-.ai-guide details{margin-top:12px}.ai-guide summary{width:fit-content;min-height:32px;padding:3px 0;color:#496b86;cursor:pointer}.ai-guide ol{margin:8px 0;padding-left:22px}.ai-guide li+li{margin-top:8px}.ai-guide .ai-guide-note{font-size:12px;color:#718495}.ai-guide-download:focus-visible,.ai-guide summary:focus-visible{outline:2px solid #2e5f87;outline-offset:3px}
-@media(max-width:600px){.home-menu .ai-guide{margin-top:24px;padding-top:17px}}
+.home-secondary{flex-wrap:wrap}
+.home-secondary .ai-guide-entry{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:6px 10px;border:1px solid #bdc9d4;border-radius:5px;background:#fff;color:#526f85;font-size:13px;text-decoration:none;white-space:nowrap}
+.ai-guide-entry:hover{background:#edf4f9;border-color:#2e5f87}.ai-guide-entry:focus-visible{outline:2px solid #2e5f87;outline-offset:4px}
+@media(max-width:600px){html body .home-secondary .ai-guide-entry,html body .home-secondary .settings-entry{min-height:44px}}
