@@ -40,3 +40,7 @@ select{font:inherit;color:inherit;background:white;min-width:0;max-width:100%}.e
 
 /* 行追加と種別ヘルプは近くに置き、補助ボタンの間隔を分ける。 */
 .expense-entry-actions{display:flex;align-items:center;flex-wrap:wrap;gap:12px 24px}.expense-entry-actions .actions{flex-wrap:wrap}
+
+/* スマホの一覧カードでも、メモを独立した行として明示する。 */
+.expense-note-text{white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:750px){html body[data-screen=expenses] .ledger td[data-label=メモ]{grid-column:1/-1;border-top:1px solid #e0e7ed;margin-top:3px;padding-top:7px;font-size:12px;color:#526575}.ledger td[data-label=メモ]::before{content:'メモ';display:block;margin-bottom:2px;font-size:11px;color:#738594}.expense-note-text{display:block}}

@@ -21,7 +21,7 @@ function visibleRows(){
 }
 function renderLedger(){
  const rows=visibleRows();
- el('ledger-rows').innerHTML=rows.map(row=>`<tr><td data-label="日付">${esc(row.date.replaceAll('-','/'))}</td><td data-label="内容">${esc(row.content)}</td><td data-label="金額" class="amount">${row.amount===null||row.amount===''?'未確定':yen(row.amount)}</td><td data-label="種別">${esc(row.category||'—')}</td><td data-label="支払方法">${esc(row.method||'—')}</td><td data-label="メモ">${esc(row.note)}</td></tr>`).join('')||'<tr><td colspan="6" class="empty">該当する支出はありません。</td></tr>';
+ el('ledger-rows').innerHTML=rows.map(row=>`<tr><td data-label="日付">${esc(row.date.replaceAll('-','/'))}</td><td data-label="内容">${esc(row.content)}</td><td data-label="金額" class="amount">${row.amount===null||row.amount===''?'未確定':yen(row.amount)}</td><td data-label="種別">${esc(row.category||'—')}</td><td data-label="支払方法">${esc(row.method||'—')}</td><td data-label="メモ"><span class="expense-note-text">${esc(row.note)||'—'}</span></td></tr>`).join('')||'<tr><td colspan="6" class="empty">該当する支出はありません。</td></tr>';
  el('ledger-total').textContent=yen(sum(rows));el('list-count').textContent=`${rows.length}件表示 ／ 登録${ledger.length}件`+((rows.filter(r=>r.amount===null||r.amount==='').length)?` ／ 金額未確定 ${rows.filter(r=>r.amount===null||r.amount==='').length}件（合計に含めません）`:'');
 }
 function renderDraft(){
