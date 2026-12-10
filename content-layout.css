@@ -256,3 +256,21 @@
   html body[data-screen=construction] .period span { text-align:center; line-height:1; }
  }
 }
+/* 収支の工事名は1pt小さくし、PCの列幅を金額へ回す。 */
+@media(min-width:751px) {
+ html body[data-screen=income-list] main .table-wrap .job-name,
+ html body[data-screen=cashbook] main .table-wrap .job-name { font-size:calc(13px - 1pt); }
+ html body[data-screen=payment-list] main .table-wrap .job-name { font-size:calc(12.5px - 1pt); }
+ html body[data-screen=income-list] main .table-wrap .job-col { width:29%; }
+ html body[data-screen=income-list] main .table-wrap .money-col { width:168px; }
+ html body[data-screen=payment-list] main .table-wrap .job-col { width:18%; }
+ html body[data-screen=payment-list] main .table-wrap .budget-col { width:128px; }
+ html body[data-screen=payment-list] main .table-wrap .money-col { width:136px; }
+ html body[data-screen=cashbook] main .table-wrap .job-col { width:18%; }
+ html body[data-screen=cashbook] main .table-wrap .money-col { width:148px; }
+}
+@media(max-width:750px) {
+ html body[data-screen=income-list] .cards .job-name { font-size:calc(14px - 1pt); }
+ html body[data-screen=payment-list] .cards .job-name,
+ html body[data-screen=cashbook] .cards .job-name { font-size:calc(13px - 1pt); }
+}
