@@ -13,6 +13,16 @@
 .kind-badge.expense { border-color:#d9c3a5; background:#faf1e6; color:#88613b; }
 .book-description { font-size:14px; } .counterparty { display:block; margin-top:3px; color:#647586; font-size:12px; }
 .book-memo { display:block; margin-top:6px; color:#465d70; font-size:12px; white-space:pre-wrap; overflow-wrap:anywhere; }
+.book-category { overflow-wrap:anywhere; }
+.book-card-kind { display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:5px 8px; min-width:0; }
+.book-card-kind .book-category { font-size:12px; color:#526575; }
+@media(min-width:751px) {
+ html body[data-screen=cashbook] .table-wrap .date-col { width:104px; }
+ html body[data-screen=cashbook] .table-wrap .kind-col { width:104px; }
+ html body[data-screen=cashbook] .table-wrap .category-col { width:120px; }
+ html body[data-screen=cashbook] .table-wrap .money-col { width:124px; }
+ html body[data-screen=cashbook] .table-wrap .job-col { width:22%; }
+}
 .filters label.search { min-width:210px; } .filters input[type=date] { max-width:155px; }
 .report-status { color:#365c78; font-size:13px; min-height:20px; }
 @media(max-width:750px) {
