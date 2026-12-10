@@ -12,6 +12,7 @@
 .kind-badge.payment { border-color:#a8bfd1; background:#eaf1f7; color:#345d7b; }
 .kind-badge.expense { border-color:#d9c3a5; background:#faf1e6; color:#88613b; }
 .book-description { font-size:14px; } .counterparty { display:block; margin-top:3px; color:#647586; font-size:12px; }
+.book-memo { display:block; margin-top:6px; color:#465d70; font-size:12px; white-space:pre-wrap; overflow-wrap:anywhere; }
 .filters label.search { min-width:210px; } .filters input[type=date] { max-width:155px; }
 .report-status { color:#365c78; font-size:13px; min-height:20px; }
 @media(max-width:750px) {
