@@ -257,12 +257,18 @@
  }
 }
 /* 収支の工事名は1pt小さくし、PCの列幅を金額へ回す。 */
+html body[data-screen=income-list] .income-memo { display:block; margin-top:6px; font-size:12px; color:#465d70; white-space:pre-wrap; overflow-wrap:anywhere; }
 @media(min-width:751px) {
  html body[data-screen=income-list] main .table-wrap .job-name,
  html body[data-screen=cashbook] main .table-wrap .job-name { font-size:calc(13px - 1pt); }
  html body[data-screen=payment-list] main .table-wrap .job-name { font-size:calc(12.5px - 1pt); }
- html body[data-screen=income-list] main .table-wrap .job-col { width:29%; }
  html body[data-screen=income-list] main .table-wrap .money-col { width:168px; }
+ html body[data-screen=income-list] main .table-wrap table { min-width:1120px; }
+ html body[data-screen=income-list] main .table-wrap .job-col { width:26%; }
+ html body[data-screen=income-list] main .table-wrap .category-col { width:112px; }
+ html body[data-screen=income-list] main .table-wrap .date-col { width:104px; }
+ html body[data-screen=income-list] main .table-wrap :is(th,td):nth-child(4) { border-left:0; }
+ html body[data-screen=income-list] main .table-wrap :is(th,td):nth-child(5) { border-left:1px solid #dbe3ea; }
  html body[data-screen=payment-list] main .table-wrap .job-col { width:18%; }
  html body[data-screen=payment-list] main .table-wrap .budget-col { width:128px; }
  html body[data-screen=payment-list] main .table-wrap .money-col { width:136px; }
@@ -271,6 +277,7 @@
 }
 @media(max-width:750px) {
  html body[data-screen=income-list] .cards .job-name { font-size:calc(14px - 1pt); }
+ html body[data-screen=income-list] .cards .income-category { margin:8px 0 0; font-size:12px; color:#526575; }
  html body[data-screen=payment-list] .cards .job-name,
  html body[data-screen=cashbook] .cards .job-name { font-size:calc(13px - 1pt); }
 }
