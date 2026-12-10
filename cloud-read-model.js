@@ -12,7 +12,7 @@ function plan(page){
   'expenses.html':{jobs:'none',resources:['business','expenses'],briefBusiness:true},
   'income-list.html':{jobs:'finance',resources:['business','expenses'],briefBusiness:true},
   'payment-list.html':{jobs:'finance',resources:['business'],briefBusiness:true},
-  'cashbook.html':{jobs:'finance',resources:['business','settings','expenses'],briefBusiness:true},
+  'cashbook.html':{jobs:'summary',resources:['business','settings','expenses'],briefBusiness:true},
   'construction.html':{resources:['settings']},'cash.html':{resources:['settings']},
   'estimate.html':{resources:['settings','vendors','units']},
   'documents.html':{resources:[]},'report.html':{resources:['business']},
