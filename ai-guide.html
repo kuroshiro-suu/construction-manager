@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>AI取説｜Yui-Pad</title>
   <link rel="stylesheet" href="login.css?v=20261126-1">
-  <link rel="stylesheet" href="ai-guide.css?v=20261210-work1">
+  <link rel="stylesheet" href="ai-guide.css?v=20261211-guide1">
 <script src="member-store.js?v=20261126-1"></script><script src="access-policy.js?v=20261130-finance1"></script><script src="access-runtime.js?v=20261202-aiguide2"></script><script src="money-input.js?v=20261126-1"></script><link rel="stylesheet" href="compact-ui.css?v=20261128-layout1"><link rel="stylesheet" href="yui-brand.css?v=20261128-brand5"><link rel="icon" type="image/svg+xml" href="yui-mark.svg?v=20261128-yui3"><link rel="icon" type="image/png" sizes="192x192" href="yui-icon-192.png?v=20261128-yui3"><link rel="apple-touch-icon" href="yui-apple-touch-icon.png?v=20261128-yui3"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#051c4c"><meta name="apple-mobile-web-app-title" content="Yui-Pad"><link rel="stylesheet" href="content-layout.css?v=20261129-fields1"></head>
 <body data-screen="ai-guide">
   <header class="brand"><span><span class="yui-brand" aria-label="Yui-Pad 工事・収支管理システム"><img src="yui-mark.svg?v=20261128-yui3" width="26" height="26" alt=""><span class="yui-brand-copy"><strong>Yui-Pad</strong><span class="yui-descriptor">工事・収支管理システム</span></span></span></span><span class="screen-name">AI取説</span></header>
@@ -13,9 +13,11 @@
     <div class="ai-guide-title"><h1>AI取説</h1><span>暫定版</span><a href="home.html">ホームへ</a></div>
     <section class="ai-guide-card" aria-label="AI取説の使い方">
       <p class="ai-guide-lead">ソフトの操作から、<strong>建築・会計の一般的な相談まで。</strong>AIに読ませて、質問したり、仕事の手助けを頼んだりするための取説です。</p>
-      <a class="ai-guide-download" href="ai-guide.txt?v=20261210-1" download="Yui-Pad_AI取説_暫定版.txt">AI取説をダウンロード</a>
+      <a class="ai-guide-download" href="ai-guide.txt?v=20261211-1" download="Yui-Pad_AI取説_暫定版.txt">AI取説をダウンロード</a>
       <h2>使い方</h2>
-      <ol><li>上のボタンからファイルを保存します。</li><li>ChatGPT・Claude・Geminiなどで新規チャットを開き、ファイルを添付します。</li><li>「まず読み込んでください」と送信。そのチャットで「このあとどうする？」「なぜ進めない？」など質問してください。</li></ol>
+      <ol><li>上のボタンからファイルを保存します。</li><li>ChatGPT・Claude・Geminiなどで新規チャットを開き、ファイルを添付します。</li><li>下の依頼文をコピーし、ファイルと一緒に送信。そのチャットで「このあとどうする？」「なぜ進めない？」など質問してください。</li></ol>
+      <h2>最初に送る文（コピー用）</h2>
+      <p class="ai-guide-prompt" id="ai-guide-start-prompt">添付のAI取説をまず読み込んでください。このソフトの使い方・運用の基準として使い、通常は結論と次にする操作を簡潔に案内してください。作者の意図・理由・一般論は、私が尋ねたときに説明してください。ただし、具体的な問題や私の状況に合わない点があれば、理由と代替案・利点・欠点を説明してください。入力依頼は必要な不明点だけ確認して進め、完了後は件数と要確認事項を短く報告してください。</p>
       <p>ソフトの使い方や作者の製作コンセプトに加え、<strong>建築・会計の一般論についても、AIの知識を使って相談できます。</strong></p>
       <h2>ChatGPT Workなら、画面の確認や操作も</h2>
       <p>画面を確認・操作できる環境なら、<strong>説明を聞く → 今の状況を調べてもらう → 必要なら操作を頼む</strong>ところまで、同じチャットで相談できます。</p>
