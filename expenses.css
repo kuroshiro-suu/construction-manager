@@ -43,4 +43,6 @@ select{font:inherit;color:inherit;background:white;min-width:0;max-width:100%}.e
 
 /* スマホの一覧カードでも、メモを独立した行として明示する。 */
 .expense-note-text{white-space:pre-wrap;overflow-wrap:anywhere}
+.expense-delete-col{width:76px;text-align:center}.entry-grid td.expense-delete-cell{padding:4px;text-align:center;vertical-align:middle}#entry-view .expense-delete{min-height:34px;padding:4px 9px;color:#a13732;border-color:#d5b1ae;white-space:nowrap}.expense-delete:hover{background:#fff1f0}.entry-grid td.empty{padding:18px;text-align:center}
+@media(max-width:750px){.entry-grid td.expense-delete-cell{grid-column:1/-1!important;display:flex;justify-content:flex-end;padding:0}.entry-grid td.expense-delete-cell::before{display:none}#entry-view .expense-delete{min-height:40px;padding:6px 14px}}
 @media(max-width:750px){html body[data-screen=expenses] .ledger td[data-label=メモ]{grid-column:1/-1;border-top:1px solid #e0e7ed;margin-top:3px;padding-top:7px;font-size:12px;color:#526575}.ledger td[data-label=メモ]::before{content:'メモ';display:block;margin-bottom:2px;font-size:11px;color:#738594}.expense-note-text{display:block}}
