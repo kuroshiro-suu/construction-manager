@@ -31,7 +31,7 @@
 <h2 id="dates-heading">工期・進捗</h2>
 <div class="field"><label>予定工期</label><div class="period"><input type="date" id="period-start" aria-label="予定工期の着工日"><span>〜</span><input type="date" id="period-end" aria-label="予定工期の完工日"></div></div>
 <div class="field"><label>実績工期</label><div class="period"><input type="date" id="actual-start" aria-label="実績工期の着工日"><span>〜</span><input type="date" id="actual-end" aria-label="実績工期の完工日"></div></div><div class="progress-dates"><div class="field"><label for="order-date">受注日</label><input type="date" id="order-date" disabled><div class="progress-buttons"><button type="button" class="progress-action" id="order-action">受注する</button><button type="button" class="progress-clear" id="order-clear" aria-label="受注日を解除">解除</button></div></div><div class="field"><label for="completion-date">完工日</label><input type="date" id="completion-date" disabled><div class="progress-buttons"><button type="button" class="progress-action" id="completion-action">完工する</button><button type="button" class="progress-clear" id="completion-clear" aria-label="完工日を解除">解除</button></div></div><div class="field"><label for="posting-date">計上日</label><input type="date" id="posting-date" disabled><div class="progress-buttons"><button type="button" class="progress-action" id="posting-action">計上する</button><button type="button" class="progress-clear" id="posting-clear" aria-label="計上日を解除">解除</button></div></div></div>
-<p class="sectionhint">予定工期は発注書・請書、実績工期は請求書に使用します。完工日は完成引渡日として使用します。</p>
+<p class="sectionhint">発注書・請書と通常の請求書には予定工期を表示します。「最終金」にチェックした請求書には実績工期を表示し、完工日を完成引渡日として使用します。</p>
 <div id="posting-alert" class="notice hidden"></div>
 </section>
 <section class="detail-section finance-section" aria-labelledby="finance-heading">

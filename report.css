@@ -30,3 +30,7 @@
 .estimate-paper .meta b{color:#343a40}
 .estimate-paper .page-footer{margin-top:0;color:#51565b}
 .budget-paper .intro{justify-content:flex-end}
+.invoice-breakdown{table-layout:fixed}
+.invoice-breakdown th:first-child{width:33%}
+.invoice-breakdown th:nth-child(2){width:21%;text-align:right}
+.invoice-breakdown :is(th,td):nth-child(3){padding-left:14mm}
