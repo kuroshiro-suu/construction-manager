@@ -35,6 +35,30 @@ function reader(api,company){
   return structuredClone(await pending.get(key));
  };
 }
+// 履歴中の印影は工事内の参照だけを持つ。保存時・再表示時に当時の画像と照合する。
+async function sealRef(value){
+ if(typeof value!=='string'||!value.startsWith('data:image/png;base64,'))throw Error('保存時の印影を読み込めません。');
+ const bytes=await globalThis.crypto.subtle.digest('SHA-256',new TextEncoder().encode(value));
+ return 'yui37:s'+Array.from(new Uint8Array(bytes),n=>n.toString(16).padStart(2,'0')).join('');
+}
+async function sameJobData(expected,actual,stable){
+ const copy=structuredClone(expected);
+ const list=copy.job?.history||[];
+ for(let i=0;i<list.length;i++){
+  const b=list[i]?.snapshot?.business,ref=actual?.job?.history?.[i]?.snapshot?.business?.sealData;
+  if(typeof ref==='string'&&ref.startsWith('yui37:')&&b?.sealData!==ref){
+   if(!b||typeof b.sealData!=='string'||!b.sealData.startsWith('data:image/png;base64,')||await sealRef(b.sealData)!==ref)return false;
+   b.sealData=ref;
+  }
+ }
+ return stable(copy)===stable(actual);
+}
+async function resolveSeal(ref,fetchSeal){
+ if(!/^yui37:s[0-9a-f]{64}$/.test(ref))throw Error('印影の参照情報を確認できません。');
+ const img=await fetchSeal(ref.slice(6));
+ if(await sealRef(img)!==ref)throw Error('保存時の印影と一致しないため、印刷を停止しました。');
+ return img;
+}
 function transient(error){
  return ['57014','PGRST003','08006'].includes(error?.code)||[502,503,504].includes(error?.status)||
   /timeout|timed out|failed to fetch|network(error| request)|load failed|タイムアウト|ネットワーク/i.test(error?.message||'');
@@ -43,24 +67,24 @@ async function retryRead(read){
  try{return await read();}catch(e){if(!transient(e))throw e;return read();}
 }
 // 更新は自動再送しない。応答が途切れた時だけ同じ会社・同じ対象を再取得する。
-async function confirmSave({write,read,before,expected,data,valid,stable}){
+async function confirmSave({write,read,before,expected,data,valid,stable,equivalent}){
  const committed=row=>valid(row)&&Number.isSafeInteger(row.revision)&&
-   (expected===0?row.revision>0:row.revision===expected+1)&&stable(row.data)===stable(data);
+   (expected===0?row.revision>0:row.revision===expected+1)&&(stable(row.data)===stable(data)||!!equivalent&&equivalent(data,row.data,stable));
  let row;
  try{const result=await write();row=Array.isArray(result)?result[0]:result;}
  catch(error){
   if(!transient(error))throw error;
   const uncertain=Error('保存結果を確認できません。入力を控え、画面を開き直して保存状況を確認してください。');
   try{row=await read();}catch{throw uncertain;}
-  if(committed(row))return row;
+  if(await committed(row))return row;
   if((expected===0&&row===null)||(valid(row)&&row.revision===expected&&stable(row.data)===stable(before))){
-   const retry=Error('通信が途切れました。保存先に変更がないことを確認しました。もう一度保存してください。');
+   const retry=Error((error.code==='57014'||/statement timeout/i.test(error.message)?'データベースの保存処理が時間切れになりました（57014）。':'通信が途切れました。')+'保存先に変更がないことを確認しました。もう一度保存してください。');
    retry.safeToRetry=true;throw retry;
   }
   throw uncertain;
  }
- if(!committed(row))throw Error('サーバーの保存結果を確認できません。入力を控えて開き直してください。');
+ if(!await committed(row))throw Error('サーバーの保存結果を確認できません。入力を控えて開き直してください。');
  return row;
 }
-const api={transient,retryRead,confirmSave,plan,fields,selection,restore,revisionSelection,restoreRevision,reader};if(typeof module==='object'&&module.exports)module.exports=api;else root.cloudReadModel=api;
+const api={sealRef,sameJobData,resolveSeal,transient,retryRead,confirmSave,plan,fields,selection,restore,revisionSelection,restoreRevision,reader};if(typeof module==='object'&&module.exports)module.exports=api;else root.cloudReadModel=api;
 })(typeof window==='object'?window:globalThis);
