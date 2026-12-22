@@ -1,7 +1,7 @@
 /* ローカル試用版の工事別見積保存。本番の会社分離・認可とは別。 */
 (function(root){'use strict';const cash=typeof module==='object'?require('./cash-store'):root.cashStore;const KEY='construction_demo_v02';const fields=['no','name','spec','cq','cu','cp','qq','qu','qp','note','vendor'];const numeric=['cq','cp','qq','qp'];
 function validate(rows){if(!Array.isArray(rows)||!rows.every(r=>r&&fields.every(k=>typeof r[k]==='string')&&numeric.every(k=>r[k]===''||Number.isFinite(Number(r[k])))))throw Error('見積明細を読み取れません。データは変更していません。');}
-function totals(rows){validate(rows);let cost=0,quote=0;for(const r of rows){if(r.cq!==''&&r.cp!=='')cost+=Number(r.cq)*Number(r.cp);if(r.qq!==''&&r.qp!=='')quote+=Number(r.qq)*Number(r.qp);}if(!Number.isFinite(cost)||!Number.isFinite(quote))throw Error('金額が大きすぎるため保存できません。');return{cost,quote};}
+function totals(rows){validate(rows);const cost=cash.estimateTotal(rows,'c').net,quote=cash.estimateTotal(rows,'q').net;if(!Number.isFinite(cost)||!Number.isFinite(quote))throw Error('金額が大きすぎるため保存できません。');return{cost,quote};}
 // 行の増減や金額等の変更と混同せず、名称だけを一対一に置き換えた場合を扱う。
 // 旧名の一部が残る場合や複数の変更先へ分かれる場合は、既存の追加・削除判定へ戻す。
 function vendorRenames(job,rows){const old=job.estimate?.rows,names=Object.create(null);if(!Array.isArray(old)||old.length!==rows.length||old.some((r,i)=>fields.some(k=>k!=='vendor'&&r[k]!==rows[i][k])))return names;const currentNames=new Set(rows.map(r=>r.vendor));for(const row of old){const name=row.vendor;if(!name||currentNames.has(name)||Object.hasOwn(names,name))continue;const targets=new Set(old.flatMap((r,i)=>r.vendor===name?[rows[i].vendor]:[]));if(targets.size===1){const target=[...targets][0];if(typeof target==='string'&&target.trim())names[name]=target;}}return names;}

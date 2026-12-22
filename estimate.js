@@ -32,7 +32,7 @@ let selected=0,anchor=[0,0],end=[0,0],beforeEdit=null,editing=false,navigating=f
 const history=[];
 const money=value=>Number(value).toLocaleString('ja-JP',{maximumFractionDigits:2});
 const escape=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const amount=(row,side)=>row[side+'q']===''||row[side+'p']===''?null:Number(row[side+'q'])*Number(row[side+'p']);
+const amount=(row,side)=>window.cashStore.lineAmount(row[side+'q'],row[side+'p']);
 const bounds=()=>[Math.min(anchor[0],end[0]),Math.max(anchor[0],end[0]),Math.min(anchor[1],end[1]),Math.max(anchor[1],end[1])];
 function status(text){el('status').textContent=text;}
 function remember(snapshot=rows){history.splice(0,history.length,structuredClone(snapshot));el('undo').disabled=false;}
@@ -98,25 +98,25 @@ el('insert-row').addEventListener('click',()=>{if(structureLocked())return;const
 el('delete-row').addEventListener('click',()=>{if(structureLocked())return;const[a,b]=bounds();if(a>=rows.length){status('この空き行はまだ明細に追加されていません。');return;}remember();rows.splice(a,b-a+1);changed();render();focusCell(Math.min(a,Math.max(0,rows.length-1)),0);});
 function undo(){if(!history.length)return;rows=history.pop();beforeEdit=null;changed();render();focusCell(end[0],end[1],true);el('undo').disabled=!history.length;status('直前の編集を1つ元に戻しました。');}
 el('undo').addEventListener('click',undo);document.addEventListener('keydown',event=>{if(document.body.classList.contains('copy-registration'))return;if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='z'&&!event.isComposing){event.preventDefault();undo();}});
-el('save-estimate').addEventListener('click',async()=>{if(!jobId||blocked)return;const saveButton=el('save-estimate');saveButton.disabled=true;const snapshot=structuredClone(rows),fingerprint=opened.fingerprint;try{const write=async()=>{if(window.cloudRuntime)await window.cloudRuntime.checkAccess();const plan=store.removalPlan(jobId,snapshot);if(plan.requiresConfirmation&&!window.confirm(window.estimateStore.confirmation(plan)))return null;const saved=store.save(jobId,snapshot,fingerprint,{removalConfirmation:plan.signature});if(window.cloudRuntime)await window.cloudRuntime.flush();return saved;};const savedResult=navigator.locks?.request?await navigator.locks.request('construction-demo-write',write):await write();if(!savedResult){status('保存を取り消しました。入力内容は画面に残っています。');return;}opened=savedResult;dirty=JSON.stringify(rows)!==JSON.stringify(snapshot);saveButton.textContent=dirty?'見積を保存（未保存）':'見積を保存';status(dirty?'保存しました。保存中の追加変更はもう一度保存してください。':'見積と支払カードの実行予算を保存しました。');}catch(e){status(e.message+' 入力内容は画面に残っています。');}finally{saveButton.disabled=blocked;}});
+el('save-estimate').addEventListener('click',async()=>{if(!jobId||blocked)return;const saveButton=el('save-estimate');saveButton.disabled=true;const snapshot=structuredClone(rows),fingerprint=opened.fingerprint;try{const write=async()=>{const plan=store.removalPlan(jobId,snapshot);if(plan.requiresConfirmation&&!window.confirm(window.estimateStore.confirmation(plan)))return null;const saved=store.save(jobId,snapshot,fingerprint,{removalConfirmation:plan.signature});if(window.cloudRuntime)await window.cloudRuntime.flush();return saved;};const savedResult=navigator.locks?.request?await navigator.locks.request('construction-demo-write',write):await write();if(!savedResult){status('保存を取り消しました。入力内容は画面に残っています。');return;}opened=savedResult;dirty=JSON.stringify(rows)!==JSON.stringify(snapshot);saveButton.textContent=dirty?'見積を保存（未保存）':'見積を保存';status(dirty?'保存しました。保存中の追加変更はもう一度保存してください。':'見積と支払カードの実行予算を保存しました。');}catch(e){status(e.message+' 入力内容は画面に残っています。');}finally{saveButton.disabled=blocked;}});
 window.addEventListener('beforeunload',event=>{if(dirty){event.preventDefault();event.returnValue='';}});
 el('estimate-notice').classList.toggle('is-important',blocked);
 render();
 
 function recalculate() {
- let cost=0,quote=0;
+
  Array.from({length:grid.plan(rows.length).capacity},(_,i)=>rows[i]||blank()).forEach((row,index)=>{
   for(const side of ['c','q']) {
    const value=amount(row,side);
    el('rows').querySelector(`[data-amount="${side}-${index}"]`).textContent=value===null?'':money(value);
-   if(side==='c')cost+=value??0; else quote+=value??0;
+
   }
  });
- const rate=Number(opened?.job.taxRate??10),ct=Math.floor(cost*rate/100),qt=Math.floor(quote*rate/100);el('estimate-tax').textContent='金額は税抜・円 ／ 工事の税率 '+rate+'%';
- const totals=[['小計',cost,quote],['消費税（'+rate+'%）',ct,qt],['税込合計',cost+ct,quote+qt]];
+ const rate=Number(opened?.job.taxRate??10),{net:cost,tax:ct,gross:cg}=window.cashStore.estimateTotal(rows,'c',rate),{net:quote,tax:qt,gross:qg}=window.cashStore.estimateTotal(rows,'q',rate);el('estimate-tax').textContent='金額は税抜・円 ／ 工事の税率 '+rate+'%';
+ const totals=[['小計',cost,quote],['消費税（'+rate+'%）',ct,qt],['税込合計',cg,qg]];
  el('summary-rows').innerHTML=totals.map(([label,c,q])=>`<tr><th colspan="6" scope="row">${label}</th><td>${money(c)}</td><td colspan="3"></td><td>${money(q)}</td><td colspan="2"></td></tr>`).join('');
- for(const [prefix,net,tax] of [['cost',cost,ct],['quote',quote,qt]]) {
-  el(prefix+'-net').textContent=money(net);el(prefix+'-tax').textContent=money(tax);el(prefix+'-gross').textContent=money(net+tax);
+ for(const [prefix,net,tax,gross] of [['cost',cost,ct,cg],['quote',quote,qt,qg]]) {
+  el(prefix+'-net').textContent=money(net);el(prefix+'-tax').textContent=money(tax);el(prefix+'-gross').textContent=money(gross);
  }
  el('profit').textContent=money(quote-cost);
  el('profit-rate').textContent=quote?((quote-cost)/quote*100).toFixed(1)+'%':'—';
