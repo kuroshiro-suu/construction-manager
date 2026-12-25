@@ -14,11 +14,19 @@ try { const settings=JSON.parse(window.appStorage.getItem('construction_demo_v02
 const todayParts=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Tokyo',year:'numeric',month:'numeric'}).formatToParts(new Date());
 const thisYear=Number(todayParts.find(p=>p.type==='year').value),thisMonth=Number(todayParts.find(p=>p.type==='month').value);
 const iso=(year,month,day)=>`${year}-${String(month).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+const selectedDates=()=>el('start').value+'|'+el('end').value;
+let presetDates='';
+function applyFilters(){
+ if(selectedDates()!==presetDates)period='custom';
+ render();
+}
+window.bindFinanceFilters?.(applyFilters);
 function choosePeriod(value){
  period=value;try{const settings=JSON.parse(window.appStorage.getItem('construction_demo_v02')||'{}'),m=Number(settings.fiscalEndMonth);fiscalMonth=Number.isInteger(m)&&m>=1&&m<=12?m:null;}catch{fiscalMonth=null;}
  if(value==='current'&&fiscalMonth){const endYear=thisYear+(thisMonth>fiscalMonth?1:0);el('start').value=iso(fiscalMonth===12?endYear:endYear-1,fiscalMonth===12?1:fiscalMonth+1,1);el('end').value=iso(endYear,fiscalMonth,new Date(endYear,fiscalMonth,0).getDate());}
  else if(value==='month'){el('start').value=iso(thisYear,thisMonth,1);el('end').value=iso(thisYear,thisMonth,new Date(thisYear,thisMonth,0).getDate());}
  else {el('start').value='';el('end').value='';}
+ presetDates=selectedDates();
  render();
 }
 function render(){try{transactions=sourceData();el('report').disabled=false;}catch(err){el('status').textContent=err.message;for(const id of ['income-total','payment-total','expense-total','difference-total'])el(id).textContent='—';el('book-rows').innerHTML='<tr><td colspan="7">保存データを確認できないため集計を停止しています。</td></tr>';el('book-cards').textContent='保存データを確認してください。';el('count').textContent='';el('report').disabled=true;return;}
@@ -44,6 +52,6 @@ for(const name of ['current','month','all'])el('period-'+name).addEventListener(
 for(const id of ['kind','sort'])el(id).addEventListener('change',render);
 el('reset').addEventListener('click',()=>{el('search').value='';el('kind').value='all';el('sort').value='new';choosePeriod('current');});
 
-window.addEventListener('storage',e=>{if(e.key==='construction_demo_v02'||e.key===window.cashLedger.EXPENSE_KEY){if(period==='custom')render();else choosePeriod(period);}});window.addEventListener('focus',()=>{if(period==='custom')render();else choosePeriod(period);});
+window.addEventListener('storage',e=>{if(e.key==='construction_demo_v02'||e.key===window.cashLedger.EXPENSE_KEY){if(period==='custom')render();else choosePeriod(period);}});window.addEventListener('focus',applyFilters);
 choosePeriod('current');
 })();

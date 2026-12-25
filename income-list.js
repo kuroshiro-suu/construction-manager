@@ -20,6 +20,7 @@ function render(){
  el('income-cards').innerHTML=shown.map(r=>`<article><div class="card-top"><div>${jobLink(r)}</div>${badge(r)}</div>${r.category?`<p class="income-category">種別：${esc(r.category)}</p>`:''}<p class="invoice">${esc(r.invoice)}</p><div class="card-amount">${amountText(r)} <small>税込</small></div><dl><div><dt>請求日</dt><dd class="${r.billed?'': 'missing-invoice'}">${r.billed?date(r.billed):'—'}</dd></div><div><dt>入金期限日</dt><dd>${date(r.due)}</dd></div><div><dt>実績入金日</dt><dd>${r.actual?date(r.actual):'—'}</dd></div></dl></article>`).join('')||'<p class="empty">該当する入金はありません。</p>';
  el('count').textContent=`${shown.length}件表示 ／ 全${rows.length}件`;
 }
+window.bindFinanceFilters?.(render);
 for(const id of ['search','month'])el(id).addEventListener('input',render);
 for(const id of ['state','sort'])el(id).addEventListener('change',render);
 el('reset').addEventListener('click',()=>{el('search').value='';el('month').value='';el('state').value='all';el('sort').value='new';render();});

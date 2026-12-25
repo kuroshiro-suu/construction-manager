@@ -217,6 +217,7 @@ el('register').addEventListener('click',async()=>{
 el('card-filter').addEventListener('click',()=>{
  onlyWaiting=!onlyWaiting;el('search').value='';el('month').value='';renderLedger();
 });
+window.bindFinanceFilters?.(filterRows);
 function filterRows(){onlyWaiting=false;renderLedger();}
 el('search').addEventListener('input',filterRows);el('month').addEventListener('input',filterRows);el('clear-filter').addEventListener('click',()=>{onlyWaiting=false;el('search').value='';el('month').value='';renderLedger();});
 const gridController=window.attachSimpleGrid({root:el('entry-rows'),columns:keys.length,keys,allowAppend:()=>mode==='new',read:()=>draft.map(row=>keys.map(key=>row[key])),commit:next=>{remember(draft);draft=next.map((row,i)=>{

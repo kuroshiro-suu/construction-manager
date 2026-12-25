@@ -1,0 +1,15 @@
+.filters .filter-actions{display:flex;align-items:center;gap:7px}
+.filters #apply-filter{background:#2b608a;color:white;border:1px solid #2b608a;white-space:nowrap;padding-inline:16px}
+.filters #apply-filter:hover{background:#204d70}
+.filters #apply-filter:disabled{opacity:.6}
+.filter-result{font-size:14px;font-weight:600;color:#28577d;margin:0 0 9px}
+.filter-result:empty{display:none}
+@media(min-width:751px){
+ html body[data-screen=cashbook] .filters label:has(input[type=search]){flex:1 1 230px;max-width:380px}
+}
+@media(max-width:750px){
+ .filters .filter-actions{justify-content:flex-end}
+ .filters .filter-actions button{flex:1;padding-inline:5px;min-height:40px}
+ html body .filters #apply-filter{padding-inline:7px}
+ .filters #card-filter{grid-column:1/-1}
+}
