@@ -46,3 +46,25 @@ select{font:inherit;color:inherit;background:white;min-width:0;max-width:100%}.e
 .expense-delete-col{width:76px;text-align:center}.entry-grid td.expense-delete-cell{padding:4px;text-align:center;vertical-align:middle}#entry-view .expense-delete{min-height:34px;padding:4px 9px;color:#a13732;border-color:#d5b1ae;white-space:nowrap}.expense-delete:hover{background:#fff1f0}.entry-grid td.empty{padding:18px;text-align:center}
 @media(max-width:750px){.entry-grid td.expense-delete-cell{grid-column:1/-1!important;display:flex;justify-content:flex-end;padding:0}.entry-grid td.expense-delete-cell::before{display:none}#entry-view .expense-delete{min-height:40px;padding:6px 14px}}
 @media(max-width:750px){html body[data-screen=expenses] .ledger td[data-label=メモ]{grid-column:1/-1;border-top:1px solid #e0e7ed;margin-top:3px;padding-top:7px;font-size:12px;color:#526575}.ledger td[data-label=メモ]::before{content:'メモ';display:block;margin-bottom:2px;font-size:11px;color:#738594}.expense-note-text{display:block}}
+
+.card-guide{font-size:13px;color:#536b80;margin:8px 0}
+#card-filter{background:#fff5f3;color:#943f35;border-color:#e6b6ad;height:auto;white-space:normal}
+#card-filter[aria-pressed=true]{background:#923e34;color:white}
+.filters{flex-wrap:wrap}
+.ledger tr.waiting td,.entry-grid tr.waiting td,.entry-grid tr.waiting input,.entry-grid tr.waiting select{background-color:#fff3f1}
+.ledger .waiting .amount{white-space:normal;color:#943f35}
+.entry-grid .card-detail td{padding:9px 12px;background:#f2f7fa}
+.card-fields{display:flex;align-items:center;gap:10px 20px;flex-wrap:wrap;color:#37566a;font-size:13px}
+.waiting .card-fields b{color:#a1382a}
+.card-fields label{display:flex;align-items:center;gap:6px}
+.entry-grid .card-fields input{width:150px;min-width:0;height:36px;border:1px solid #b6c8d7;padding:4px 7px;background:white!important;border-radius:4px;font-size:14px}
+.card-fields button{font-size:14px;padding:6px 12px;height:auto}
+@media(max-width:750px){
+ .entry-grid tr:has(+.card-detail){margin-bottom:0;border-bottom:0;border-radius:7px 7px 0 0}
+ .entry-grid tr.card-detail{display:block;border-radius:0 0 7px 7px;padding:0}
+ .entry-grid .card-detail td::before{display:none}
+ .card-fields{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+ .card-fields label{justify-content:space-between;flex-wrap:wrap}
+ .entry-grid .card-fields input{max-width:100%;height:40px}
+ #card-filter{width:100%}
+}
