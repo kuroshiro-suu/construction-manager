@@ -9,7 +9,7 @@ function expenseNote(row,{compact=false}={}){
  const c=row.card;
  if(!c||row.method!=='カード')return row.note||'';
  const date=d=>d.replaceAll('-','/');
- const summary='決済日 '+date(c.date)+(compact?'':'、決済金額 '+Number(c.amount).toLocaleString('ja-JP')+'円、引落し予定日 '+(c.due?date(c.due):'未定'));
+ const summary='決済日 '+date(c.date)+(compact?'':'、引落し予定日 '+(c.due?date(c.due):'未定'));
  // 予定日と重複する旧メモだけ表示を省き、編集用の原文は残す。
  const memo=String(row.note||'').trim().match(/^(\d{1,2})\/(\d{1,2})\s*口座引落し?$/);
  if(memo&&c.due&&c.due.slice(5)===memo[1].padStart(2,'0')+'-'+memo[2].padStart(2,'0'))return summary;
