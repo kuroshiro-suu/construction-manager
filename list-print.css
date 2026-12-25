@@ -2,3 +2,5 @@
 .sheet td.num{white-space:pre-wrap;overflow-wrap:anywhere}
 .check-hint{margin:3mm 0 0;padding:2mm 3mm;border:1px solid #bcc8d0;background:#f2f5f7;font-size:9pt;color:#263b48}
 .sheet td.job{font-size:7.3pt}
+
+.sheet td.expense-date{white-space:pre-line}

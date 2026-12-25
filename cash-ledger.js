@@ -5,11 +5,11 @@ function position(job,payments){const make=(r,kind)=>{if(r.job&&r.job!==job.id)t
 for(const r of [...incomes,...out]){r.remaining=r.pendingActual||r.target===null?null:r.target-r.cash;if(r.target!==null&&r.target-r.cash<0)throw Error('実入出金額と調整額が対象金額を超えています。');}return{incomes,payments:out};}
 function japanToday(now=new Date()){return new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit'}).format(now);}
 function assertActualDate(value,kind,today=japanToday()){if(!value)return;if(!day(value)||!day(today))throw Error('実績日を確認してください。');if(value>today)throw Error(kind==='payment'?'実績支払日は、実際に支払った日です。これから支払う予定は「支払予定日」に入力してください。':'実績入金日は、実際に入金された日です。これから入金される予定は「入金期限日」に入力してください。');}
-function expenseNote(row){
+function expenseNote(row,{compact=false}={}){
  const c=row.card;
  if(!c||row.method!=='カード')return row.note||'';
  const date=d=>d.replaceAll('-','/');
- const summary='決済日 '+date(c.date)+'、決済金額 '+Number(c.amount).toLocaleString('ja-JP')+'円、引落し予定日 '+(c.due?date(c.due):'未定');
+ const summary='決済日 '+date(c.date)+(compact?'':'、決済金額 '+Number(c.amount).toLocaleString('ja-JP')+'円、引落し予定日 '+(c.due?date(c.due):'未定'));
  // 予定日と重複する旧メモだけ表示を省き、編集用の原文は残す。
  const memo=String(row.note||'').trim().match(/^(\d{1,2})\/(\d{1,2})\s*口座引落し?$/);
  if(memo&&c.due&&c.due.slice(5)===memo[1].padStart(2,'0')+'-'+memo[2].padStart(2,'0'))return summary;

@@ -31,7 +31,8 @@ function mergedEdits(){
  return ledger.filter(r=>!editIds.has(r.id)||changes.has(r.id)).map(r=>changes.get(r.id)??r);
 }
 const displayDate=v=>v?v.replaceAll('-','/'):'未定';
-const withNote=r=>({...r,note:window.cashLedger.expenseNote(r)});
+const withNote=r=>({...r,date:pending(r)?r.card.due||'':r.date,displayNote:window.cashLedger.expenseNote(r,{compact:true}),note:window.cashLedger.expenseNote(r)});
+const ledgerDate=row=>esc(displayDate(row.date))+(pending(row)&&row.date?'<br>（予定）':'');
 function methodChange(row,previous){
  if(row.method===previous)return;
  if(row.method==='カード')cards.startCard(row);
@@ -92,7 +93,7 @@ function renderLedger(){
  filter.textContent='カード引落し待ち　'+waiting.length+'件　'+yen(sum(waiting.map(r=>r.card)))+'（全期間）';
  filter.setAttribute?.('aria-pressed',String(onlyWaiting));
  const rows=visibleRows();
- el('ledger-rows').innerHTML=rows.map(row=>`<tr class="${pending(row)?'waiting':''}"><td data-label="日付">${esc(row.date.replaceAll('-','/'))}</td><td data-label="内容">${esc(row.content)}</td><td data-label="金額" class="amount">${pending(row)?yen(row.card.amount):row.amount===null||row.amount===''?'未確定':yen(row.amount)}</td><td data-label="種別">${esc(row.category||'—')}</td><td data-label="支払方法">${esc(row.method||'—')+(!row.card?'':'<br>'+(pending(row)?'引落し待ち':'引落し済み'))}</td><td data-label="メモ"><span class="expense-note-text">${esc(row.note)||'—'}</span></td></tr>`).join('')||'<tr><td colspan="6" class="empty">該当する支出はありません。</td></tr>';
+ el('ledger-rows').innerHTML=rows.map(row=>`<tr class="${pending(row)?'waiting':''}"><td data-label="日付">${ledgerDate(row)}</td><td data-label="内容">${esc(row.content)}</td><td data-label="金額" class="amount">${pending(row)?yen(row.card.amount):row.amount===null||row.amount===''?'未確定':yen(row.amount)}</td><td data-label="種別">${esc(row.category||'—')}</td><td data-label="支払方法">${esc(row.method||'—')+(pending(row)?'<br>引落し待ち':'')}</td><td data-label="メモ"><span class="expense-note-text">${esc(row.displayNote)||'—'}</span></td></tr>`).join('')||'<tr><td colspan="6" class="empty">該当する支出はありません。</td></tr>';
  const count=rows.filter(pending).length,unknown=rows.filter(r=>!pending(r)&&(r.amount===null||r.amount==='')).length;
  el('ledger-total').textContent=yen(sum(rows));el('list-count').textContent=`${rows.length}件表示 ／ 登録${ledger.length}件`+(unknown?' ／ 金額未確定 '+unknown+'件（合計に含めません）':'')+(count?' ／ 引落し待ち '+count+'件は合計対象外です。「内容を編集」で引落しを確認できます。':'');
 }
@@ -169,7 +170,7 @@ const gridController=window.attachSimpleGrid({root:el('entry-rows'),columns:keys
  const item={...draft[i],...Object.fromEntries(keys.map((key,c)=>[key,row[c]]))};
  methodChange(item,draft[i]?.method);return item;
  });renderDraft();},undo:()=>el('undo').click(),status,normalize:(v,c)=>{if(c===0&&v){v=v.replaceAll('/','-');const match=v.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);if(!match)throw Error('発生日は年/月/日で貼り付けてください。');v=match[1]+'-'+match[2].padStart(2,'0')+'-'+match[3].padStart(2,'0');const date=new Date(v+'T00:00:00Z');if(!Number.isFinite(date.getTime())||date.toISOString().slice(0,10)!==v)throw Error('発生日を確認してください。');}if(c===3&&v&&!categories.includes(v))throw Error('事業者区分に合った種別を選択してください。');if(c===4&&v&&!window.expenseOptions.methods.includes(v))throw Error('支払方法は候補から選択してください。');if(c===2&&v){v=v.trim().replaceAll(',','');if(!/^\d+(?:\.\d+)?$/.test(v)||!Number.isFinite(Number(v)))throw Error('支出額は0以上の数値にしてください。');}return v;}});
-el('csv-export').addEventListener('click',()=>{if(loadError){status(loadError);return;}const rows=visibleRows(),url=URL.createObjectURL(new Blob([window.expenseCsv.encode(rows.map(r=>pending(r)?{...r,note:'引落し待ち　'+r.note}:r))],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='支出台帳_'+new Date().toISOString().slice(0,10)+'.csv';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);status('表示中の支出'+rows.length+'件をCSV出力しました。引落し待ちと未確定の金額欄は空欄です。');});
+el('csv-export').addEventListener('click',()=>{if(loadError){status(loadError);return;}const rows=visibleRows(),url=URL.createObjectURL(new Blob([window.expenseCsv.encode(rows.map(r=>pending(r)?{...r,date:r.date?r.date+'（予定）':'未定',note:'引落し待ち　'+r.note}:r))],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='支出台帳_'+new Date().toISOString().slice(0,10)+'.csv';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);status('表示中の支出'+rows.length+'件をCSV出力しました。引落し待ちと未確定の金額欄は空欄です。');});
 renderLedger();
 if(loadError){status(loadError+' 既存データ保護のため編集を止めています。');el('csv-export').disabled=el('new-entry').disabled=el('edit-entry').disabled=true;}else if(new URLSearchParams(location.search).get('view')==='new')open('new');
 })();
