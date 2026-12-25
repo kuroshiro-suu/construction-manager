@@ -57,6 +57,14 @@ select{font:inherit;color:inherit;background:white;min-width:0;max-width:100%}.e
 .ledger tr.waiting td,.entry-grid tr.waiting td,.entry-grid tr.waiting input,.entry-grid tr.waiting select{background-color:var(--waiting-bg,#fff3f1)}
 .ledger .waiting .amount{white-space:normal;color:#943f35}
 .ledger tr.waiting td[data-label=日付]{color:#b3261e;font-weight:600}
+.ledger .method-col{width:126px}
+.ledger .quick-paid{display:flex;align-items:center;gap:5px;min-height:32px;white-space:nowrap;font-size:13px;cursor:pointer;color:#943f35}
+.ledger .quick-paid input{width:17px;height:17px;min-height:0;margin:0;padding:0;cursor:pointer;accent-color:#275c80}
+.ledger .quick-date{display:flex;flex-wrap:wrap;align-items:end;gap:6px;margin-top:6px}
+.ledger .quick-date input{display:block;width:155px;min-height:36px;padding:4px}
+.ledger .quick-date button{min-height:36px;padding:4px 9px}
+.ledger .quick-error{color:#a1382a;font-size:13px}
+@media(max-width:750px){.ledger .quick-paid{min-height:40px}}
 .entry-grid .card-detail td{padding:9px 12px;background:#f2f7fa}
 .card-fields{display:flex;align-items:center;gap:10px 20px;flex-wrap:wrap;color:#37566a;font-size:13px}
 .waiting .card-fields b{color:#a1382a}

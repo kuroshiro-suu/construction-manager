@@ -86,6 +86,58 @@ function visibleRows(){
  const rows=ledger.map((r,index)=>({...withNote(r),_order:index})).filter(row=>(!month||row.date.startsWith(month))&&(!query||(row.content+' '+(row.category||'')+' '+(row.method||'')+' '+row.note).toLowerCase().includes(query))).sort((a,b)=>window.listOrder.newest({...a,sortDate:a.date},{...b,sortDate:b.date}));
  return rows;
 }
+let listedIds=[],settling=false;
+function canSettle(){
+ return window.appAccess?.can?.('finance',true)!==false;
+}
+function paymentLabel(row,index){
+ if(!pending(row))return esc(row.method||'—');
+ if(!canSettle())return 'カード<br>引落し待ち';
+ return 'カード<br><label class="quick-paid"><input type="checkbox" data-settle="'+index+'" aria-label="'+esc(row.content+' '+yen(row.card.amount)+'を引落し済みにする')+'">引落し済み</label>';
+}
+async function settleFromList(event){
+ const box=event.target;
+ if(box.dataset.settle===undefined||!box.checked)return;
+ box.checked=false;
+ if(settling||!canSettle()||el('ledger-view').hidden)return;
+ const id=listedIds[Number(box.dataset.settle)],row=ledger.find(r=>r.id===id);
+ if(!row||!pending(row))return;
+ const cell=box.closest('tr').querySelector('[data-label="メモ"]');
+ let panel=cell.querySelector('.quick-date');
+ const warn=message=>{
+  status(message);
+  let alert=cell.querySelector('.quick-error');
+  if(!alert){alert=document.createElement('div');alert.className='quick-error';alert.setAttribute('role','alert');cell.append(alert);}
+  alert.textContent=message;
+ };
+ if(editDraft)return warn('編集中の支出があります。「内容を編集」で変更を反映してからお試しください。');
+ const today=window.cashLedger.japanToday(),item=cards.editRow(row);
+ let paidOn=item.card.due;
+ if(!paidOn||paidOn>today){
+  if(!panel){
+   panel=document.createElement('div');panel.className='quick-date';
+   panel.innerHTML='<label>実際の引落し日<input type="date" min="'+esc(item.date)+'" max="'+today+'"></label><button type="button">確定</button><button type="button">取消</button>';
+   cell.append(panel);
+   const [save,cancel]=panel.querySelectorAll('button');
+   save.onclick=()=>box.click();
+   cancel.onclick=()=>{panel.remove();cell.querySelector('.quick-error')?.remove();box.focus();};
+   panel.querySelector('input').focus();
+   return;
+  }
+  paidOn=panel.querySelector('input').value;
+ }
+ Object.assign(item.card,{settled:true,paidOn,paid:item.amount});
+ const error=cards.checkCard(item,window.cashLedger.day,today);
+ if(error)return warn(error);
+ settling=true;box.checked=true;el('ledger-view').inert=true;
+ try{
+  await saveLedger(ledger.map(r=>r===row?cards.storeRow(item):r));
+  renderLedger();
+  status(item.content+' '+yen(item.amount)+' を'+displayDate(paidOn)+'の引落し済みにしました。');
+ }catch(err){box.checked=false;warn(err.message);}
+ finally{settling=false;el('ledger-view').inert=false;}
+}
+el('ledger-rows').addEventListener('change',settleFromList);
 function renderLedger(){
  const waiting=ledger.filter(pending),filter=el('card-filter');
  if(!waiting.length)onlyWaiting=false;
@@ -93,9 +145,10 @@ function renderLedger(){
  filter.textContent='カード引落し待ち　'+waiting.length+'件　'+yen(sum(waiting.map(r=>r.card)))+'（全期間）';
  filter.setAttribute?.('aria-pressed',String(onlyWaiting));
  const rows=visibleRows();
- el('ledger-rows').innerHTML=rows.map(row=>`<tr class="${pending(row)?'waiting':''}"><td data-label="日付">${ledgerDate(row)}</td><td data-label="内容">${esc(row.content)}</td><td data-label="金額" class="amount">${pending(row)?yen(row.card.amount):row.amount===null||row.amount===''?'未確定':yen(row.amount)}</td><td data-label="種別">${esc(row.category||'—')}</td><td data-label="支払方法">${esc(row.method||'—')+(pending(row)?'<br>引落し待ち':'')}</td><td data-label="メモ"><span class="expense-note-text">${esc(row.displayNote)||'—'}</span></td></tr>`).join('')||'<tr><td colspan="6" class="empty">該当する支出はありません。</td></tr>';
+ listedIds=rows.map(row=>row.id);
+ el('ledger-rows').innerHTML=rows.map((row,index)=>`<tr class="${pending(row)?'waiting':''}"><td data-label="日付">${ledgerDate(row)}</td><td data-label="内容">${esc(row.content)}</td><td data-label="金額" class="amount">${pending(row)?yen(row.card.amount):row.amount===null||row.amount===''?'未確定':yen(row.amount)}</td><td data-label="種別">${esc(row.category||'—')}</td><td data-label="支払方法">${paymentLabel(row,index)}</td><td data-label="メモ"><span class="expense-note-text">${esc(row.displayNote)||'—'}</span></td></tr>`).join('')||'<tr><td colspan="6" class="empty">該当する支出はありません。</td></tr>';
  const count=rows.filter(pending).length,unknown=rows.filter(r=>!pending(r)&&(r.amount===null||r.amount==='')).length;
- el('ledger-total').textContent=yen(sum(rows));el('list-count').textContent=`${rows.length}件表示 ／ 登録${ledger.length}件`+(unknown?' ／ 金額未確定 '+unknown+'件（合計に含めません）':'')+(count?' ／ 引落し待ち '+count+'件は合計対象外です。「内容を編集」で引落しを確認できます。':'');
+ el('ledger-total').textContent=yen(sum(rows));el('list-count').textContent=`${rows.length}件表示 ／ 登録${ledger.length}件`+(unknown?' ／ 金額未確定 '+unknown+'件（合計に含めません）':'')+(count?' ／ 引落し待ち '+count+'件は合計対象外です。'+(canSettle()?'予定日・金額どおりなら「引落し済み」にチェック。異なる場合は「内容を編集」で修正してください。':''):'');
 }
 function renderDraft(){
  el('entry-rows').innerHTML=draft.map((row,i)=>`<tr data-line="${i}" class="${pending(row)?'waiting':''}">${keys.map(key=>['category','method'].includes(key)?`<td data-label="${labels[key]}"><select data-row="${i}" data-key="${key}" aria-label="${i+1}行目 ${labels[key]}"><option value="">選択してください</option>${[...new Set([...(key==='category'?categories:window.expenseOptions.methods),...(row[key]?[row[key]]:[])])].map(v=>`<option value="${esc(v)}" ${v===row[key]?'selected':''}>${esc(v)}</option>`).join('')}</select></td>`:`<td data-label="${labels[key]}"><input data-row="${i}" data-key="${key}" aria-label="${i+1}行目 ${labels[key]}" type="${key==='date'?'date':key==='amount'?'number':'text'}" ${key==='amount'?'data-money min="0" step="1"':''} value="${esc(row[key])}"></td>`).join('')}${mode==='edit'?`<td class="expense-delete-cell"><button type="button" class="expense-delete" data-expense-delete="${i}" aria-label="${i+1}行目の支出を削除">削除</button></td>`:''}</tr>${cardFields(row,i)}`).join('')||(mode==='edit'?'<tr><td colspan="7" class="empty">支出はありません。「変更を反映」で保存します。</td></tr>':'');
