@@ -51,7 +51,10 @@ select{font:inherit;color:inherit;background:white;min-width:0;max-width:100%}.e
 #card-filter{background:#fff5f3;color:#943f35;border-color:#e6b6ad;height:auto;white-space:normal}
 #card-filter[aria-pressed=true]{background:#923e34;color:white}
 .filters{flex-wrap:wrap}
-.ledger tr.waiting td,.entry-grid tr.waiting td,.entry-grid tr.waiting input,.entry-grid tr.waiting select{background-color:#fff3f1}
+.ledger tr:nth-child(even of .waiting),
+.entry-grid tr:nth-child(even of .waiting[data-line]),
+.entry-grid tr:nth-child(even of .waiting[data-line]) + tr.card-detail.waiting{--waiting-bg:#ffe8e5}
+.ledger tr.waiting td,.entry-grid tr.waiting td,.entry-grid tr.waiting input,.entry-grid tr.waiting select{background-color:var(--waiting-bg,#fff3f1)}
 .ledger .waiting .amount{white-space:normal;color:#943f35}
 .entry-grid .card-detail td{padding:9px 12px;background:#f2f7fa}
 .card-fields{display:flex;align-items:center;gap:10px 20px;flex-wrap:wrap;color:#37566a;font-size:13px}
