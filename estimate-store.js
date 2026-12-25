@@ -13,6 +13,16 @@ function open(id){if(typeof id!=='string'||!id.trim())throw Error('工事の識�
 function save(id,rows,fingerprint,options={}){let source;try{source=JSON.parse(fingerprint);}catch{throw Error('見積を開いたときの情報を確認できません。');}if(source?.id!==id)throw Error('開いている工事と保存先が一致しません。保存を止めています。');validate(rows);let db=read();const index=db.jobs.findIndex(j=>j.id===id);if(index<0)throw Error('工事が見つからないため保存できません。');const current=db.jobs[index];if(current.estimate?.jobId!==undefined&&current.estimate.jobId!==id)throw Error('見積の所属工事が一致しません。保存を止めています。');const comparable=value=>{const copy=structuredClone(value);delete copy.history;return JSON.stringify(copy);};if(comparable(current)!==comparable(source))throw Error('別の画面でこの工事が変更されています。入力を控えてから、画面を開き直してください。');const quoteLocked=!!current.posted||!!current.ordered&&current.category!=='自社',locked=quoteLocked||current.posted;
 if(locked&&!current.estimate)throw Error('受注済み・計上済み工事の既存明細が未登録のため、保存を止めています。既存の金額は保持しています。');
 if(locked){const old=current.estimate.rows;if(old.length!==rows.length)throw Error('確定済みの明細の行数は変更できません。');const keys=[...(quoteLocked?['qq','qu','qp']:[]),...(current.posted?['cq','cu','cp','vendor']:[])];if(old.some((r,i)=>keys.some(k=>r[k]!==rows[i][k])))throw Error('確定済みの金額・取引先は変更できません。');}
+if(options.memo!==undefined){
+ if(typeof options.memo!=='string')throw Error('メモの内容を確認してください。');
+ if(options.memo)current.estimateMemo=options.memo;
+ else delete current.estimateMemo;
+ // メモだけの保存で空の見積作成や支払カードの再生成をしない。
+ if(options.memoOnly){
+  storage.setItem(KEY,JSON.stringify(db));
+  return{job:structuredClone(current),fingerprint:JSON.stringify(current)};
+ }
+}
 const removal=changePlan(db,id,rows);if(removal.requiresConfirmation&&options.removalConfirmation!==removal.signature)throw Error('取引先名の変更・支払カード削除の内容を確認してください。');db=renamedDB(db,id,removal.renames);db=cash.applyEstimateRemovals(db,id,removal,options.removalConfirmation);const sums=totals(rows),rate=current.taxRate??10;if(!Number.isFinite(Number(rate))||Number(rate)<0)throw Error('工事の税率を確認してください。');const updated={...db.jobs[index],estimate:{version:1,jobId:id,rows:structuredClone(rows),savedAt:new Date().toISOString()}};
 if(!quoteLocked)updated.contract=sums.quote;if(!current.posted)updated.budget=sums.cost;
 db.jobs[index]=updated;storage.setItem(KEY,JSON.stringify(cash.syncBudgets(db,id)));return{job:structuredClone(updated),fingerprint:JSON.stringify(updated)};}

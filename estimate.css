@@ -85,3 +85,12 @@ thead tr:nth-child(2) th:last-child { border-right:1px solid #c0ccd6; }
 thead tr:first-child th:nth-child(5),tbody td:nth-child(11),tfoot td:nth-child(4) { border-right:1px solid #a7b9c5; }
 
 .sheet-scroll.is-range-dragging,.sheet-scroll.is-range-dragging *{cursor:cell;user-select:none}
+
+/* 明細の末尾で、横スクロールしても入力欄は画面幅に収める。 */
+.estimate-memo { position:sticky; left:0; box-sizing:border-box; width:100%; padding:12px 14px 16px; background:#f6f9fc; border-top:1px solid #c6d4df; }
+.estimate-memo label { font-size:14px; font-weight:600; margin-right:10px; }
+.estimate-memo span { font-size:12px; color:#536b80; }
+.estimate-memo textarea { display:block; width:100%; box-sizing:border-box; margin-top:6px; padding:8px 10px; resize:vertical; min-height:64px; background:white; color:inherit; font:inherit; line-height:1.5; border:1px solid #aebfcd; border-radius:4px; }
+.estimate-memo textarea:focus { outline:2px solid #2e5f87; }
+@media(max-width:750px){.estimate-memo{padding:10px}.estimate-memo span{display:block;margin-top:3px}.estimate-memo textarea{font-size:16px}}
+@media print{.estimate-memo{display:none!important}}
