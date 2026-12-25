@@ -10,6 +10,9 @@ function expenseNote(row){
  if(!c||row.method!=='カード')return row.note||'';
  const date=d=>d.replaceAll('-','/');
  const summary='決済日 '+date(c.date)+'、決済金額 '+Number(c.amount).toLocaleString('ja-JP')+'円、引落し予定日 '+(c.due?date(c.due):'未定');
+ // 予定日と重複する旧メモだけ表示を省き、編集用の原文は残す。
+ const memo=String(row.note||'').trim().match(/^(\d{1,2})\/(\d{1,2})\s*口座引落し?$/);
+ if(memo&&c.due&&c.due.slice(5)===memo[1].padStart(2,'0')+'-'+memo[2].padStart(2,'0'))return summary;
  return [summary,row.note].filter(Boolean).join('\n');
 }
 function expenseRows(raw){if(raw===null||raw===undefined)return[];const data=typeof raw==='string'?JSON.parse(raw):raw;if(data?.version!==1||!Array.isArray(data.rows))throw Error('支出の保存データを確認できません。');const ids=new Set();for(const r of data.rows){if(!r.id||ids.has(r.id)||!day(r.date)||typeof r.content!=='string'||!(r.amount===null||r.amount===''||integer(Number(r.amount))))throw Error('支出明細を確認できません。');ids.add(r.id);}return data.rows;}
