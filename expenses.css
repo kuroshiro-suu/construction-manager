@@ -100,7 +100,6 @@ select{font:inherit;color:inherit;background:white;min-width:0;max-width:100%}.e
  .ledger tr.waiting td[data-label=支払方法]{white-space:nowrap;font-size:12px}
  .ledger .quick-paid{min-height:28px;margin-block:-3px}
  .ledger tr.waiting td[data-label=種別]{align-self:center}
- .ledger tr.waiting td[data-label=メモ]::before{display:none}
  .entry-grid td[data-label=日付]:has(.card-caption)::before{display:none}
  .entry-grid .card-caption{padding:0 0 3px}
  .entry-grid tr:has(.card-caption) td:first-child{grid-column:1/-1!important}
