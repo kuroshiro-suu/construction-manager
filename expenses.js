@@ -19,9 +19,9 @@ const cards=window.expenseOptions;
 const pending=cards.pending;
 let onlyWaiting=false,editIds=null,editOriginal='';
 function beginEdit(){
- const rows=onlyWaiting?ledger.filter(pending).sort((a,b)=>(a.card.due||'9999').localeCompare(b.card.due||'9999')||b.date.localeCompare(a.date)):ledger;
+ const rows=onlyWaiting?ledger.filter(pending):ledger;
  editIds=new Set(rows.map(r=>r.id));
- const items=rows.map(cards.editRow);
+ const items=rows.map(cards.editRow).sort((a,b)=>b.date.localeCompare(a.date));
  editOriginal=JSON.stringify(items);
  return items;
 }
@@ -32,7 +32,7 @@ function mergedEdits(){
 }
 const displayDate=v=>v?v.replaceAll('-','/'):'未定';
 const withNote=r=>({...r,date:pending(r)?r.card.due||'':r.date,displayNote:window.cashLedger.expenseNote(r,{compact:true}),note:window.cashLedger.expenseNote(r)});
-const ledgerDate=row=>esc(displayDate(row.date))+(pending(row)&&row.date?'<br>（予定）':'');
+const ledgerDate=row=>esc(displayDate(row.date))+(pending(row)&&row.date?'<small>（予定）</small>':'');
 function methodChange(row,previous){
  if(row.method===previous)return;
  if(row.method==='カード')cards.startCard(row);
@@ -45,32 +45,38 @@ function cardFields(row,i){
  const field=(k,label,type)=>'<label>'+label+'<input data-index="'+i+'" data-card="'+k+'" type="'+type+'" value="'+esc(c[k])+'" '+(type==='number'?'min="0" step="1"':'')+'></label>';
  let body;
  if(!c)body='従来の登録内容を保持しています。'+button('convert','この日付・金額で引落し待ちに変更');
- else body='<b>'+(c.settled?'引落し済み':'引落し待ち')+'</b>'+
- '<span data-summary>決済日 '+esc(displayDate(row.date))+'　決済金額 '+(row.amount===''||row.amount==null?'未入力':yen(row.amount))+'</span>'+
- field('due','引落し予定日（任意）','date')+
- (c.settled?field('paidOn','実際の引落し日','date')+field('paid','引落し金額','number')+button('reopen','引落し待ちに戻す'):
- button('settle','引落し済みにする'));
+ else body=field('due','引落し予定日','date')+
+ (c.settled?field('paidOn','実際の引落し日','date')+field('paid','引落し金額','number')+button('reopen','引落し待ちに戻す'):'');
  return '<tr class="card-detail '+(pending(row)?'waiting':'')+'"><td colspan="'+(mode==='edit'?7:6)+'"><div class="card-fields">'+body+'</div></td></tr>';
+}
+// 決済日はカード情報から表示し、自由記入分だけを note として保存する。
+function cardCaption(row,key){
+ if(!row.card)return '';
+ if(key==='date')return '<span class="card-caption">決済日 <b>'+(row.card.settled?'引落し済':'引落し待ち')+'</b></span>';
+ if(key==='note'&&row.date)return '<span class="card-caption">決済日 '+esc(displayDate(row.date))+'</span>';
+ return '';
 }
 function refreshCard(i){
  const tr=el('entry-rows').querySelector('[data-line="'+i+'"]');
  if(!tr)return;
  if(tr.nextElementSibling?.classList.contains('card-detail'))tr.nextElementSibling.remove();
  tr.insertAdjacentHTML('afterend',cardFields(draft[i],i));
- tr.classList.toggle('waiting',pending(draft[i]));
+ const row=draft[i];
+ tr.classList.toggle('waiting',pending(row));
+ for(const key of ['date','note']){
+  const input=tr.querySelector('[data-key="'+key+'"]');
+  input.parentElement.querySelector('.card-caption')?.remove();
+  input.insertAdjacentHTML('beforebegin',cardCaption(row,key));
+  if(key==='date')input.setAttribute('aria-label',(i+1)+'行目 '+(row.card?'決済日':labels.date));
+ }
 }
 function changeCard(button){
  const i=Number(button.dataset.index),row=draft[i];
  remember(draft);before=null;
  if(button.dataset.action==='convert')cards.startCard(row);
- else if(button.dataset.action==='settle'){
-  const c=row.card;
-  c.settled=true;
-  c.paidOn=c.due&&c.due<=window.cashLedger.japanToday()?c.due:'';
-  c.paid=row.amount;
- }else Object.assign(row.card,{settled:false,paidOn:'',paid:''});
+ else if(button.dataset.action==='reopen')Object.assign(row.card,{settled:false,paidOn:'',paid:''});
  refreshCard(i);updateTotal();
- el('entry-rows').querySelector('[data-index="'+i+'"][data-card="paidOn"]')?.focus();
+ el('entry-rows').querySelector('[data-index="'+i+'"][data-card="due"]')?.focus();
  status('内容を確認し、「'+el('register').textContent+'」で保存してください。');
 }
 function updateTotal(){
@@ -93,7 +99,7 @@ function canSettle(){
 function paymentLabel(row,index){
  if(!pending(row))return esc(row.method||'—');
  if(!canSettle())return 'カード<br>引落し待ち';
- return 'カード<br><label class="quick-paid"><input type="checkbox" data-settle="'+index+'" aria-label="'+esc(row.content+' '+yen(row.card.amount)+'を引落し済みにする')+'">引落し済み</label>';
+ return 'カード<label class="quick-paid"><input type="checkbox" data-settle="'+index+'" aria-label="'+esc(row.content+' '+yen(row.card.amount)+'を引落し済にする')+'">引落し済</label>';
 }
 async function settleFromList(event){
  const box=event.target;
@@ -133,7 +139,7 @@ async function settleFromList(event){
  try{
   await saveLedger(ledger.map(r=>r===row?cards.storeRow(item):r));
   renderLedger();
-  status(item.content+' '+yen(item.amount)+' を'+displayDate(paidOn)+'の引落し済みにしました。');
+  status(item.content+' '+yen(item.amount)+' を'+displayDate(paidOn)+'の引落し済にしました。');
  }catch(err){box.checked=false;warn(err.message);}
  finally{settling=false;el('ledger-view').inert=false;}
 }
@@ -148,10 +154,10 @@ function renderLedger(){
  listedIds=rows.map(row=>row.id);
  el('ledger-rows').innerHTML=rows.map((row,index)=>`<tr class="${pending(row)?'waiting':''}"><td data-label="日付">${ledgerDate(row)}</td><td data-label="内容">${esc(row.content)}</td><td data-label="金額" class="amount">${pending(row)?yen(row.card.amount):row.amount===null||row.amount===''?'未確定':yen(row.amount)}</td><td data-label="種別">${esc(row.category||'—')}</td><td data-label="支払方法">${paymentLabel(row,index)}</td><td data-label="メモ"><span class="expense-note-text">${esc(row.displayNote)||'—'}</span></td></tr>`).join('')||'<tr><td colspan="6" class="empty">該当する支出はありません。</td></tr>';
  const count=rows.filter(pending).length,unknown=rows.filter(r=>!pending(r)&&(r.amount===null||r.amount==='')).length;
- el('ledger-total').textContent=yen(sum(rows));el('list-count').textContent=`${rows.length}件表示 ／ 登録${ledger.length}件`+(unknown?' ／ 金額未確定 '+unknown+'件（合計に含めません）':'')+(count?' ／ 引落し待ち '+count+'件は合計対象外です。'+(canSettle()?'予定日・金額どおりなら「引落し済み」にチェック。異なる場合は「内容を編集」で修正してください。':''):'');
+ el('ledger-total').textContent=yen(sum(rows));el('list-count').textContent=`${rows.length}件表示 ／ 登録${ledger.length}件`+(unknown?' ／ 金額未確定 '+unknown+'件（合計に含めません）':'')+(count?' ／ 引落し待ち '+count+'件は合計対象外です。'+(canSettle()?'予定日・金額どおりなら「引落し済」にチェック。異なる場合は「内容を編集」で修正してください。':''):'');
 }
 function renderDraft(){
- el('entry-rows').innerHTML=draft.map((row,i)=>`<tr data-line="${i}" class="${pending(row)?'waiting':''}">${keys.map(key=>['category','method'].includes(key)?`<td data-label="${labels[key]}"><select data-row="${i}" data-key="${key}" aria-label="${i+1}行目 ${labels[key]}"><option value="">選択してください</option>${[...new Set([...(key==='category'?categories:window.expenseOptions.methods),...(row[key]?[row[key]]:[])])].map(v=>`<option value="${esc(v)}" ${v===row[key]?'selected':''}>${esc(v)}</option>`).join('')}</select></td>`:`<td data-label="${labels[key]}"><input data-row="${i}" data-key="${key}" aria-label="${i+1}行目 ${labels[key]}" type="${key==='date'?'date':key==='amount'?'number':'text'}" ${key==='amount'?'data-money min="0" step="1"':''} value="${esc(row[key])}"></td>`).join('')}${mode==='edit'?`<td class="expense-delete-cell"><button type="button" class="expense-delete" data-expense-delete="${i}" aria-label="${i+1}行目の支出を削除">削除</button></td>`:''}</tr>${cardFields(row,i)}`).join('')||(mode==='edit'?'<tr><td colspan="7" class="empty">支出はありません。「変更を反映」で保存します。</td></tr>':'');
+ el('entry-rows').innerHTML=draft.map((row,i)=>`<tr data-line="${i}" class="${pending(row)?'waiting':''}">${keys.map(key=>['category','method'].includes(key)?`<td data-label="${labels[key]}"><select data-row="${i}" data-key="${key}" aria-label="${i+1}行目 ${labels[key]}"><option value="">選択してください</option>${[...new Set([...(key==='category'?categories:window.expenseOptions.methods),...(row[key]?[row[key]]:[])])].map(v=>`<option value="${esc(v)}" ${v===row[key]?'selected':''}>${esc(v)}</option>`).join('')}</select></td>`:`<td data-label="${labels[key]}">${cardCaption(row,key)}<input data-row="${i}" data-key="${key}" aria-label="${i+1}行目 ${key==='date'&&row.card?'決済日':labels[key]}" type="${key==='date'?'date':key==='amount'?'number':'text'}" ${key==='amount'?'data-money min="0" step="1"':''} value="${esc(row[key])}"></td>`).join('')}${mode==='edit'?`<td class="expense-delete-cell"><button type="button" class="expense-delete" data-expense-delete="${i}" aria-label="${i+1}行目の支出を削除">削除</button></td>`:''}</tr>${cardFields(row,i)}`).join('')||(mode==='edit'?'<tr><td colspan="7" class="empty">支出はありません。「変更を反映」で保存します。</td></tr>':'');
  updateTotal();el('undo').disabled=!history.length;
 }
 function open(modeValue){
@@ -193,7 +199,7 @@ el('entry-rows').addEventListener('input',event=>{const input=event.target;if(!i
   const i=Number(input.dataset.row),row=draft[i],key=input.dataset.key,old=row[key];
   row[key]=input.value;
   if(key==='method')methodChange(row,old);
-  if(key==='method'||row.card&&['date','amount'].includes(key))refreshCard(i);
+  if(key==='method'||row.card&&key==='date')refreshCard(i);
  }
  input.closest('tr').classList.remove('invalid');updateTotal();});
 el('entry-rows').addEventListener('change',()=>{if(before&&JSON.stringify(before)!==JSON.stringify(draft)){remember(before);before=structuredClone(draft);}});
